@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Compile check
+        run: python -m py_compile app.py gamification.py ai_engine.py
+      - name: Run test suite
+        run: python -m pytest -q
+      - name: Boot with Gunicorn and hit /health
+        env:
+          DATA_DIR: ${{ runner.temp }}/acc-data
+          PORT: "8000"
+        run: |
+          gunicorn app:app --workers 2 --bind 127.0.0.1:8000 --daemon --pid gunicorn.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/ > /dev/null
+          curl -fsS http://127.0.0.1:8000/manifest.webmanifest > /dev/null
+          kill "$(cat gunicorn.pid)"

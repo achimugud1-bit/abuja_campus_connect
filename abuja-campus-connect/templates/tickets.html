@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Tickets — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Tickets</h1>
+        <p>Your event tickets, and ticket sales for events you organise. Tickets require an internet connection.</p>
+      </div>
+      <div class="top-actions">{% include "_bell.html" %}</div>
+    </div>
+
+    {% if payment_status == "pending" %}
+    <div class="notice warn" role="status">We're still confirming your payment with the bank. It usually takes under a minute — refresh this page shortly. You won't be charged twice.</div>
+    {% elif payment_status == "failed" %}
+    <div class="notice error" role="status">The payment didn't go through and you were not charged. You can try again from the event.</div>
+    {% endif %}
+    {% if mode == "demo" %}
+    <div class="notice info" role="note"><strong>Test mode.</strong> Payments are simulated so you can try the full flow. Set <code>PAYSTACK_SECRET_KEY</code> to accept real payments.</div>
+    {% endif %}
+
+    <div class="tabs" id="ticketTabs">
+      <button class="tab active" data-tab="mine" type="button">My tickets <span class="tab-count" id="mineCount"></span></button>
+      <button class="tab" data-tab="sales" type="button">Sales <span class="tab-count" id="salesCount"></span></button>
+    </div>
+
+    <section id="tab-mine">
+      <div class="ticket-list" id="ticketList"><p class="muted-note">Loading your tickets...</p></div>
+    </section>
+
+    <section id="tab-sales" hidden>
+      <div class="kpi-grid" id="salesKpis"></div>
+      <div id="salesList"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tickets.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.git
+.github
+__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.secret_key
+static/uploads/*
+attachments/
+.pytest_cache
+tests/
+.init.lock

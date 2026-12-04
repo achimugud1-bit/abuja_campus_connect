@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settings — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect<small>Federal Capital Territory</small></span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/profile/{{ user.id }}">My Profile</a>
+    <button class="btn btn-secondary btn-sm" onclick="logout()">Sign out</button>
+  </div>
+</div></nav>
+
+<div class="settings-wrap">
+  <h1>Settings</h1>
+  <p class="muted">Manage your profile and account security.</p>
+
+  <div class="settings-grid">
+    <div>
+      <form class="form-card" id="profileForm">
+        <h3>Profile information</h3>
+        <p class="form-sub">This is shown on your public profile.</p>
+        <div class="field"><label for="sName">Full name</label><input id="sName" value="{{ user.name }}" required /></div>
+        <div class="field"><label for="sBio">Bio</label><textarea id="sBio" rows="3" placeholder="Tell others about yourself...">{{ user.bio or '' }}</textarea></div>
+        <div class="form-grid">
+          <div class="field"><label for="sCourse">Course / Programme</label><input id="sCourse" value="{{ user.course or '' }}" placeholder="e.g. Computer Science" /></div>
+          <div class="field"><label for="sYear">Year</label><input id="sYear" value="{{ user.year or '' }}" placeholder="e.g. 2nd Year" /></div>
+        </div>
+        <div class="field"><label for="sSkills">Skills</label><input id="sSkills" value="{{ user.skills or '' }}" placeholder="e.g. Python, HTML, CSS" /></div>
+        <div class="form-grid">
+          <div class="field"><label for="sGithub">GitHub URL</label><input id="sGithub" value="{{ user.github or '' }}" placeholder="https://github.com/you" /></div>
+          <div class="field"><label for="sLinkedin">LinkedIn URL</label><input id="sLinkedin" value="{{ user.linkedin or '' }}" placeholder="https://linkedin.com/in/you" /></div>
+        </div>
+        <p class="auth-note" id="profileNote"></p>
+        <button class="btn btn-primary full">Save profile</button>
+      </form>
+
+      <form class="form-card" id="avatarForm" enctype="multipart/form-data">
+        <h3>Profile photo</h3>
+        <p class="form-sub">PNG or JPG, max 5 MB.</p>
+        <div class="field"><label for="avatarInput">Choose image</label><input type="file" id="avatarInput" accept=".png,.jpg,.jpeg,.webp" required style="height:auto;padding:12px 16px" /></div>
+        <p class="auth-note" id="avatarNote"></p>
+        <button class="btn btn-dark full">Upload photo</button>
+      </form>
+    </div>
+
+    <div>
+      <form class="form-card" id="passwordForm">
+        <h3>Change password</h3>
+        <p class="form-sub">Use at least 8 characters.</p>
+        <div class="field"><label for="pwCurrent">Current password</label><input type="password" id="pwCurrent" required autocomplete="current-password" /></div>
+        <div class="field"><label for="pwNew">New password</label><input type="password" id="pwNew" required autocomplete="new-password" /></div>
+        <p class="auth-note" id="pwNote"></p>
+        <button class="btn btn-primary full">Change password</button>
+      </form>
+
+      <div class="form-card">
+        <h3>Account</h3>
+        <p class="form-sub">Email: {{ user.email }}<br/>University: {{ user.university }}</p>
+        <a href="/profile/{{ user.id }}" class="btn btn-secondary full">View public profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

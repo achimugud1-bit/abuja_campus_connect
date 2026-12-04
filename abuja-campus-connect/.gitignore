@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Local data — never commit the database, user uploads or secrets
+*.db
+*.db-wal
+*.db-shm
+.secret_key
+.env
+attachments/
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+.init.lock

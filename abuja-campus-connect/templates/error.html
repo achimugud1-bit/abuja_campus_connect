@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ title }} — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body class="share-body">
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect<small>Federal Capital Territory</small></span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    {% if user %}<a href="/dashboard">Dashboard</a>{% else %}<a href="/login">Sign in</a>{% endif %}
+  </div>
+</div></nav>
+<main class="error-wrap">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <div class="hero-actions" style="justify-content:center">
+    <a class="btn btn-primary" href="{{ '/dashboard' if user else '/' }}">{{ 'Back to dashboard' if user else 'Go home' }}</a>
+  </div>
+</main>
+</body>
+</html>

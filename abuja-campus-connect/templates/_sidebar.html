@@ -1,0 +1,35 @@
+<aside class="sidebar">
+  <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect<small>Federal Capital Territory</small></span></a>
+  <div class="side-user">
+    <div class="side-user-row">
+      {% if user.avatar %}<img class="side-avatar" src="/static/uploads/{{ user.avatar }}" alt="Profile photo" />{% endif %}
+      <div><strong>{{ user.name }}</strong><span>{{ user.university }}</span></div>
+    </div>
+    {% if me_level %}
+    <a href="/leaderboard" class="side-xp" title="See leaderboard and badges">
+      <div class="side-xp-top"><span>Lv {{ me_level.level }} · {{ me_level.name }}</span><strong>{{ me_level.xp }} XP</strong></div>
+      <div class="xp-bar"><span style="width: {{ me_level.progress }}%"></span></div>
+      <small>{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Max level reached 🏆{% endif %}</small>
+    </a>
+    {% endif %}
+  </div>
+  <button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="campusNavigation" onclick="this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'))">Menu <span aria-hidden="true">☰</span></button>
+  <nav class="side-nav" id="campusNavigation" aria-label="Campus navigation">
+    <a href="/">Home</a>
+    <a href="/dashboard" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
+    <a href="/messages" class="{{ 'active' if active == 'messages' }}">Messages <span class="nav-badge" id="navMsgBadge" hidden>0</span></a>
+    <span class="side-label">Grow</span>
+    <a href="/internships" class="{{ 'active' if active == 'internships' }}">Internships</a>
+    <a href="/assistant" class="{{ 'active' if active == 'assistant' }}">AI Study Assistant</a>
+    <a href="/leaderboard" class="{{ 'active' if active == 'leaderboard' }}">Leaderboard</a>
+    <a href="/tickets" class="{{ 'active' if active == 'tickets' }}">Tickets</a>
+    <span class="side-label">Account</span>
+    <a href="/profile/{{ user.id }}">My Profile</a>
+    <a href="/settings">Settings</a>
+    {% if me_is_admin %}<a href="/admin" class="{{ 'active' if active == 'admin' }}">Admin <span class="nav-pill">Staff</span></a>{% endif %}
+    <button type="button" onclick="logout()">Sign out</button>
+  </nav>
+  <div class="side-foot">Abuja Campus Connect 2026<br/>English · Nigeria
+    <button type="button" class="side-install" data-install hidden>⬇ Install the app</button>
+  </div>
+</aside>

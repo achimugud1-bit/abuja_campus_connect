@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create account — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+<meta name="description" content="Create your free Abuja Campus Connect account and join students from UniAbuja, Baze, Nile, Veritas and more." />
+<link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-shell">
+
+    <aside class="brand-panel">
+      <div class="brand-center">
+        <div class="brand-logo-box"><div class="brand-logo-circle"></div></div>
+        <h2>Learn by connecting.</h2>
+        <p>Students across Abuja are paired with events, study groups and shared notes — guided, supported and free.</p>
+      </div>
+      <div class="brand-foot"><span>Abuja Campus Connect 2026 &nbsp;<a href="#">Terms of Use</a> &nbsp;<a href="#">Privacy Policy</a></span><span>English · Nigeria</span></div>
+    </aside>
+
+    <main class="form-panel">
+      <div class="form-top">
+        <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect</span></a>
+        <a href="/login">Already have an account? Sign in</a>
+      </div>
+
+      <div class="auth-head">
+        <h1>Create your account</h1>
+        <p>Complete your application to join the Abuja student community.</p>
+      </div>
+
+      <form class="auth-form" id="registerForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">First &amp; Last Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="e.g. Amina Yusuf" required autocomplete="name" />
+            <span class="hint">As it appears on your student ID.</span>
+          </div>
+          <div class="field">
+            <label for="university">University <span class="req">*</span></label>
+            <select id="university" required>
+              <option value="">Select your university</option>
+              {% for u in universities %}<option value="{{ u.name }}">{{ u.name }}</option>{% endfor %}
+            </select>
+            <span class="hint">Your current institution in Abuja.</span>
+          </div>
+          <div class="field full">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="you@university.edu.ng" required autocomplete="email" />
+            <span class="hint">We will use this to sign you in.</span>
+          </div>
+          <div class="field full">
+            <label for="password">Password <span class="req">*</span></label>
+            <div class="password-wrap">
+              <input type="password" id="password" placeholder="At least 8 characters" required autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-target="password">Show</button>
+            </div>
+            <span class="hint">Use at least 8 characters. Keep it private.</span>
+          </div>
+        </div>
+        <p class="auth-note" id="note"></p>
+        <button class="btn btn-primary full auth-submit" type="submit">Create account</button>
+        <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+      </form>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

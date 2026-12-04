@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Checkout · {{ t.event_title }} — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body class="checkout-body">
+<main class="checkout">
+  <a class="checkout-back" href="/dashboard">← Back to events</a>
+
+  <section class="checkout-card" aria-labelledby="coTitle">
+    <header class="checkout-head">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <div>
+        <span class="eyebrow-sm">Ticket checkout</span>
+        <h1 id="coTitle">{{ t.event_title }}</h1>
+        <p>{{ t.event_date }} · {{ t.event_location }}</p>
+      </div>
+    </header>
+
+    <div class="test-banner" role="note">
+      <strong>Test mode</strong> — no real money moves. Add a <code>PAYSTACK_SECRET_KEY</code> on the server and this
+      button opens real Paystack checkout (card, bank transfer, USSD).
+    </div>
+
+    <dl class="co-summary">
+      <div><dt>Ticket</dt><dd>1 × General admission</dd></div>
+      <div><dt>Name on ticket</dt><dd>{{ user.name }}</dd></div>
+      <div><dt>Receipt to</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>Reference</dt><dd class="mono">{{ t.reference }}</dd></div>
+      <div class="co-total"><dt>Total</dt><dd>{{ amount }}</dd></div>
+    </dl>
+
+    <fieldset class="pay-methods">
+      <legend>Pay with</legend>
+      <label class="pay-method"><input type="radio" name="method" value="card" checked /><span><strong>Card</strong><small>Verve · Mastercard · Visa</small></span></label>
+      <label class="pay-method"><input type="radio" name="method" value="transfer" /><span><strong>Bank transfer</strong><small>Any Nigerian bank</small></span></label>
+      <label class="pay-method"><input type="radio" name="method" value="ussd" /><span><strong>USSD</strong><small>No data needed</small></span></label>
+    </fieldset>
+
+    <button class="btn btn-primary full" id="payBtn" type="button">Pay {{ amount }}</button>
+    <button class="link-btn co-cancel" id="cancelBtn" type="button">Cancel payment</button>
+    <p class="co-fine">Your seat is held for 30 minutes. Tickets are personal and checked at the door with a QR code.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script>
+(function () {
+  const ref = {{ t.reference | tojson }};
+  const amount = {{ amount | tojson }};
+  const pay = document.getElementById("payBtn");
+  async function send(action) {
+    const r = await fetch(`/api/payments/demo/${encodeURIComponent(ref)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+    return r.json();
+  }
+  pay.addEventListener("click", async () => {
+    pay.disabled = true; pay.textContent = "Processing payment...";
+    try {
+      await new Promise((r) => setTimeout(r, 900));   // feels like a real gateway round-trip
+      const d = await send("pay");
+      if (d.ok) { pay.textContent = "Paid ✓"; location.href = d.url; return; }
+      showToast(d.error || "Payment failed.");
+    } catch { showToast("Network error. Your card was not charged — try again."); }
+    pay.disabled = false; pay.textContent = "Pay " + amount;
+  });
+  document.getElementById("cancelBtn").addEventListener("click", async () => {
+    if (!confirm("Cancel this payment and release your seat?")) return;
+    const d = await send("cancel");
+    location.href = d.url || "/dashboard";
+  });
+})();
+</script>
+</body>
+</html>

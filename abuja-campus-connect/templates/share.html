@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ title }} — Abuja Campus Connect</title>
+<meta name="description" content="{{ summary }}" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Abuja Campus Connect" />
+<meta property="og:title" content="{{ title }}" />
+<meta property="og:description" content="{{ summary }}" />
+<meta property="og:url" content="{{ share_url }}" />
+{% if item_type == 'event' and item.cover %}<meta property="og:image" content="{{ url_for('static', filename='uploads/' ~ item.cover, _external=True) }}" />
+{% else %}<meta property="og:image" content="{{ url_for('static', filename='icons/og-image.png', _external=True) }}" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />{% endif %}
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="{{ request.base_url }}" />
+{% if item_type == 'event' %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org", "@type": "Event", "name": title, "description": summary,
+  "startDate": item.starts_at or item.date, "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {"@type": "Place", "name": item.location, "address": {"@type": "PostalAddress", "addressLocality": "Abuja", "addressRegion": "FCT", "addressCountry": "NG"}},
+  "image": [url_for('static', filename=('uploads/' ~ item.cover) if item.cover else 'icons/og-image.png', _external=True)],
+  "organizer": {"@type": "Person", "name": author.name if author else site_name},
+  "offers": {"@type": "Offer", "price": (item.price or 0), "priceCurrency": "NGN", "url": share_url,
+             "availability": "https://schema.org/InStock"}
+} | tojson }}
+</script>
+{% endif %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body class="share-body">
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect<small>Federal Capital Territory</small></span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    {% if user %}<a href="/dashboard">Dashboard</a>{% else %}<a href="/login">Sign in</a><a href="/register" class="btn btn-primary btn-sm">Join free</a>{% endif %}
+  </div>
+</div></nav>
+
+<main class="share-wrap">
+  <article class="share-card">
+    {% if item_type == 'event' and item.cover %}
+      <img class="share-cover" src="{{ url_for('static', filename='uploads/' ~ item.cover) }}" alt="Cover image for {{ title }}" />
+    {% endif %}
+    <div class="share-content">
+      <div class="share-kicker">
+        <span class="tag">{{ item.category or item_type }}</span>
+        <span class="share-type">{{ {'event':'Campus event','group':'Study group','note':'Shared note'}[item_type] }}</span>
+      </div>
+      <h1>{{ title }}</h1>
+
+      {% if item_type == 'event' %}
+      <div class="share-facts">
+        <div><span>When</span><strong>{{ item.date }}</strong></div>
+        <div><span>Where</span><strong>{{ item.location }}</strong></div>
+        <div><span>Attending</span><strong>{{ item.rsvp_count }} student{{ '' if item.rsvp_count == 1 else 's' }}</strong></div>
+        <div><span>Entry</span><strong>{% if item.price %}₦{{ '{:,}'.format(item.price) }}{% if item.capacity %} · {{ item.capacity }} seats{% endif %}{% else %}Free{% endif %}</strong></div>
+      </div>
+      <p class="share-text">{{ item.description }}</p>
+      {% elif item_type == 'group' %}
+      <div class="share-facts">
+        <div><span>Members</span><strong>{{ item.member_count }}</strong></div>
+        <div><span>Category</span><strong>{{ item.category }}</strong></div>
+      </div>
+      <p class="share-text">{{ item.description }}</p>
+      {% else %}
+      <div class="share-facts">
+        <div><span>Subject</span><strong>{{ item.subject }}</strong></div>
+        {% if item.attachment %}<div><span>Attachment</span><strong>{{ item.attachment_name }}</strong></div>{% endif %}
+      </div>
+      <p class="share-text">{{ item.content }}</p>
+      {% endif %}
+
+      {% if author %}
+      <div class="share-author">
+        <div class="avatar-sm">{% if author.avatar %}<img src="/static/uploads/{{ author.avatar }}" alt="" />{% else %}{{ author.name[0] }}{% endif %}</div>
+        <div><a href="/profile/{{ author.id }}" class="author-link">{{ author.name }}</a><span>{{ author.university }}</span></div>
+      </div>
+      {% endif %}
+
+      <div class="share-actions">
+        {% if user and item_type == 'event' and item.price and item.user_id != user.id %}
+          <button class="btn btn-primary" type="button" id="buyBtn" data-event="{{ item.id }}">🎟 Get ticket · ₦{{ '{:,}'.format(item.price) }}</button>
+        {% elif user %}
+          <a class="btn btn-primary" href="/dashboard">{{ {'event':'RSVP on dashboard','group':'Join on dashboard','note':'Open notes wall'}[item_type] }}</a>
+        {% elif item_type == 'event' and item.price %}
+          <a class="btn btn-primary" href="/register">Join free to get a ticket</a>
+        {% else %}
+          <a class="btn btn-primary" href="/register">Join Abuja Campus Connect</a>
+        {% endif %}
+        {% if item_type == 'event' %}<a class="btn btn-secondary" href="/api/events/{{ item.id }}/calendar.ics">Add to calendar</a>{% endif %}
+        {% if item_type == 'note' and item.attachment %}<a class="btn btn-secondary" href="/api/notes/{{ item.id }}/download">Download file</a>{% endif %}
+        <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/?text={{ (title ~ ' — ' ~ share_url) | urlencode }}">Share on WhatsApp</a>
+      </div>
+
+      <div class="share-stats">{{ item.like_count }} like{{ '' if item.like_count == 1 else 's' }} · {{ item.comment_count }} comment{{ '' if item.comment_count == 1 else 's' }}</div>
+
+      {% if comments %}
+      <div class="share-comments">
+        <h3>Recent discussion</h3>
+        {% for c in comments %}
+        <div class="comment"><div class="comment-avatar">{{ c.author[0] }}</div>
+          <div class="comment-body"><div class="comment-meta"><a class="author-link" href="/profile/{{ c.user_id }}">{{ c.author }}</a></div><p>{{ c.content }}</p></div></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </article>
+</main>
+<script>
+(function () {
+  const b = document.getElementById("buyBtn");
+  if (!b) return;
+  b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "Starting checkout...";
+    const r = await fetch(`/api/events/${b.dataset.event}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const d = await r.json();
+    if (d.ok && d.url) location.href = d.url; else { alert(d.error || "Couldn't start checkout."); b.disabled = false; b.textContent = "Get ticket"; }
+  });
+})();
+</script>
+</body>
+</html>

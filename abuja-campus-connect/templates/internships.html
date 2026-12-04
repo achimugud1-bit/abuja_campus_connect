@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Internships — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Internships</h1>
+        <p>SIWES placements, internships and graduate roles across the FCT.</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary btn-sm" type="button" id="openPost">Post an internship</button>
+        {% include "_bell.html" %}
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" id="jobTabs">
+      <button class="tab active" data-tab="browse" type="button">Browse roles</button>
+      <button class="tab" data-tab="applications" type="button">My applications <span class="tab-count" id="appCount"></span></button>
+      <button class="tab" data-tab="posted" type="button">Posted by me</button>
+    </div>
+
+    <!-- BROWSE -->
+    <section id="tab-browse">
+      <div class="filter-bar">
+        <div class="search-wrap" style="margin:0;flex:1;min-width:220px">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input class="search" id="jobSearch" placeholder="Search roles, companies, skills or areas (e.g. Wuse)" />
+        </div>
+        <select class="filter-select" id="jobMode"><option value="">Any work mode</option>{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select>
+        <select class="filter-select" id="jobType"><option value="">All types</option>{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
+        <select class="filter-select" id="jobSort">
+          <option value="match">Best match for me</option>
+          <option value="newest">Newest</option>
+          <option value="deadline">Closing soon</option>
+        </select>
+      </div>
+      <div class="jobs-layout">
+        <div class="job-list" id="jobList"><p class="muted">Loading roles...</p></div>
+        <aside class="job-detail" id="jobDetail">
+          <div class="chat-empty"><strong>Select a role</strong><p>Pick an internship on the left to see the details and your skill match.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MY APPLICATIONS -->
+    <section id="tab-applications" hidden>
+      <div class="feed" id="appList"></div>
+    </section>
+
+    <!-- POSTED BY ME -->
+    <section id="tab-posted" hidden>
+      <div class="feed" id="postedList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- APPLY DIALOG -->
+<dialog class="modal" id="applyModal">
+  <form method="dialog" class="modal-card" id="applyForm">
+    <div class="modal-head">
+      <div><h3 id="applyTitle">Apply</h3><p class="form-sub" id="applySub"></p></div>
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="field"><label for="aCover">Cover note <span class="req">*</span></label>
+      <textarea id="aCover" rows="6" maxlength="2000" placeholder="In a few sentences: who you are, a project you're proud of, and why this role fits you." required></textarea>
+      <span class="hint"><span id="aCount">0</span> / 2000 characters · minimum 40</span></div>
+    <div class="field"><label for="aPortfolio">Portfolio or GitHub link</label>
+      <input id="aPortfolio" type="url" placeholder="https://github.com/yourname" value="{{ user.github or '' }}" /></div>
+    <div class="field"><label for="aCv">CV <span class="opt">optional · PDF or Word, max 5 MB</span></label>
+      <label class="file-pick"><input type="file" id="aCv" accept=".pdf,.doc,.docx" /><span data-default="Attach your CV">Attach your CV</span></label></div>
+    <p class="auth-note" id="applyNote"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="applySubmit">Send application</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- POST DIALOG -->
+<dialog class="modal" id="postModal">
+  <form method="dialog" class="modal-card wide" id="postForm">
+    <div class="modal-head">
+      <div><h3>Post an internship</h3><p class="form-sub">Reach students across Abuja's universities. You'll earn +20 XP.</p></div>
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="pCompany">Company <span class="req">*</span></label><input id="pCompany" maxlength="80" placeholder="e.g. Kubwa Code Hub" required /></div>
+      <div class="field"><label for="pTitle">Role title <span class="req">*</span></label><input id="pTitle" maxlength="100" placeholder="e.g. Frontend Developer Intern" required /></div>
+      <div class="field"><label for="pLocation">Location <span class="req">*</span></label><input id="pLocation" maxlength="80" placeholder="e.g. Wuse II, Abuja" required /></div>
+      <div class="field"><label for="pStipend">Stipend</label><input id="pStipend" maxlength="60" placeholder="e.g. ₦60,000 / month" /></div>
+      <div class="field"><label for="pMode">Work mode <span class="req">*</span></label><select id="pMode">{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="pType">Type <span class="req">*</span></label><select id="pType">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="pDeadline">Application deadline <span class="req">*</span></label><input id="pDeadline" type="date" min="{{ today }}" required /></div>
+      <div class="field"><label for="pSkills">Required skills <span class="req">*</span></label><input id="pSkills" maxlength="300" placeholder="Comma separated: HTML, CSS, JavaScript" required /></div>
+    </div>
+    <div class="field"><label for="pDesc">About the role <span class="req">*</span></label><textarea id="pDesc" rows="4" maxlength="3000" placeholder="What will the intern work on? What will they learn?" required></textarea></div>
+    <div class="field"><label for="pReqs">Requirements <span class="opt">one per line</span></label><textarea id="pReqs" rows="3" maxlength="2000" placeholder="300 level or above&#10;Can commit 3 days a week"></textarea></div>
+    <p class="auth-note" id="postNote"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Publish role</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }}; const HAS_SKILLS = {{ 'true' if user.skills else 'false' }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/internships.js') }}"></script>
+</body>
+</html>

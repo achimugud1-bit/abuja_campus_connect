@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+<meta name="description" content="Sign in to Abuja Campus Connect — events, study groups, notes and internships for Abuja students." />
+<link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-shell">
+
+    <aside class="brand-panel">
+      <div class="brand-center">
+        <div class="brand-logo-box"><div class="brand-logo-circle"></div></div>
+        <h2>Connect. Learn. Grow.</h2>
+        <p>Join students from UNIABUJA, Baze, Nile, Veritas and more. Discover events, study together, and share what you know.</p>
+      </div>
+      <div class="brand-foot"><span>Abuja Campus Connect 2026 &nbsp;<a href="#">Terms of Use</a> &nbsp;<a href="#">Privacy Policy</a></span><span>English · Nigeria</span></div>
+    </aside>
+
+    <main class="form-panel">
+      <div class="form-top">
+        <a href="/" class="logo"><span class="logo-mark"></span><span>Abuja Campus Connect</span></a>
+        <a href="/register">New here? Create an account</a>
+      </div>
+
+      <div class="auth-head">
+        <h1>Welcome back</h1>
+        <p>Sign in to your student dashboard to continue.</p>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="you@university.edu.ng" required autocomplete="email" />
+            <span class="hint">Use the email you registered with.</span>
+          </div>
+          <div class="field full">
+            <label for="password">Password <span class="req">*</span></label>
+            <div class="password-wrap">
+              <input type="password" id="password" placeholder="Your password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" data-target="password">Show</button>
+            </div>
+            <span class="hint">Your password is stored securely and never shared.</span>
+          </div>
+        </div>
+        <p class="auth-note" id="note"></p>
+        <button class="btn btn-primary full auth-submit" type="submit">Sign in</button>
+        <p class="auth-switch">New to Abuja Campus Connect? <a href="/register">Create an account</a></p>
+      </form>
+
+      <div class="demo-box">Demo account — email: <code>team@abujacampusconnect.ng</code> · password: <code>demo1234</code></div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

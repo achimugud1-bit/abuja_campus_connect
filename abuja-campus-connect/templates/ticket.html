@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Ticket · {{ t.event_title }} — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top no-print">
+      <div>
+        <a class="link-btn" href="/tickets">← All tickets</a>
+        <h1>{% if role == "organiser" %}Ticket check-in{% else %}Your ticket{% endif %}</h1>
+      </div>
+      <div class="top-actions">{% include "_bell.html" %}</div>
+    </div>
+
+    {% if just_paid %}
+    <div class="notice success no-print" role="status">🎉 Payment confirmed. You're going to <strong>{{ t.event_title }}</strong>! Show this QR code at the entrance. A copy lives in <a href="/tickets">Tickets</a>.</div>
+    {% endif %}
+
+    <article class="ticket {{ 'used' if t.checked_in_at }}" id="ticketCard">
+      <div class="ticket-main">
+        <span class="eyebrow-sm">Abuja Campus Connect · Admit one</span>
+        <h2>{{ t.event_title }}</h2>
+        <dl class="ticket-facts">
+          <div><dt>Date</dt><dd>{{ t.event_date }}</dd></div>
+          <div><dt>Venue</dt><dd>{{ t.event_location }}</dd></div>
+          <div><dt>Holder</dt><dd>{{ t.holder_name }}</dd></div>
+          <div><dt>University</dt><dd>{{ t.holder_university or "—" }}</dd></div>
+          <div><dt>Paid</dt><dd>{{ amount }}</dd></div>
+          <div><dt>Reference</dt><dd class="mono">{{ t.reference }}</dd></div>
+        </dl>
+        <p class="ticket-status" id="ticketStatus">
+          {% if t.checked_in_at %}<span class="status-pill used">Checked in · {{ t.checked_in_at[11:16] }}, {{ t.checked_in_at[:10] }}</span>
+          {% else %}<span class="status-pill valid">Valid · not yet used</span>{% endif %}
+        </p>
+      </div>
+      <div class="ticket-stub">
+        <img class="ticket-qr" src="/tickets/{{ t.code }}/qr.svg" alt="QR code for ticket {{ t.reference }}" width="200" height="200" />
+        <span class="mono ticket-code">{{ t.code }}</span>
+      </div>
+    </article>
+
+    <div class="ticket-actions no-print">
+      {% if role == "organiser" %}
+        <button class="btn btn-primary" id="checkinBtn" type="button" {{ 'disabled' if t.checked_in_at }}>{{ 'Already checked in' if t.checked_in_at else 'Check in ' ~ t.holder_name.split(' ')[0] }}</button>
+      {% else %}
+        <a class="btn btn-secondary" href="/api/events/{{ t.event_id }}/calendar.ics">Add to calendar</a>
+      {% endif %}
+      <button class="btn btn-secondary" type="button" onclick="window.print()">Print / save PDF</button>
+      <a class="btn btn-secondary" href="/share/event/{{ t.event_id }}">Event page</a>
+    </div>
+    <p class="muted-note no-print">Tip: open this page once while you have data — it will still load at the gate without signal.</p>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% if role == "organiser" %}
+<script>
+document.getElementById("checkinBtn").addEventListener("click", async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  const r = await fetch({{ ('/api/tickets/' ~ t.code ~ '/checkin') | tojson }}, { method: "POST" });
+  const d = await r.json();
+  showToast(d.message || d.error);
+  if (d.ok || r.status === 409) {
+    const at = d.checked_in_at || "";
+    document.getElementById("ticketCard").classList.add("used");
+    document.getElementById("ticketStatus").innerHTML = `<span class="status-pill used">Checked in · ${at.slice(11, 16)}, ${at.slice(0, 10)}</span>`;
+    btn.textContent = "Checked in ✓";
+  } else btn.disabled = false;
+});
+</script>
+{% endif %}
+</body>
+</html>

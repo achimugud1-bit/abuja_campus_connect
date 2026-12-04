@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Leaderboard — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Leaderboard</h1>
+        <p>Earn XP by helping other students. Climb the ranks and win the Campus Cup for your university.</p>
+      </div>
+      <div class="top-actions">{% include "_bell.html" %}</div>
+    </div>
+
+    <!-- My progress -->
+    <section class="xp-hero" id="xpHero">
+      <div class="xp-hero-main">
+        <div class="lvl-badge" id="lvlBadge">1</div>
+        <div class="xp-hero-text">
+          <span class="eyebrow-sm" id="lvlName">Fresher</span>
+          <h2 id="xpTotal">0 XP</h2>
+          <div class="xp-bar big"><span id="xpBar" style="width:0%"></span></div>
+          <p id="xpNext">Loading your progress...</p>
+        </div>
+      </div>
+      <div class="xp-hero-stats">
+        <div><strong id="rankAll">#–</strong><span>All-time rank</span></div>
+        <div><strong id="rankWeek">#–</strong><span>This week</span></div>
+        <div><strong id="badgeCount">0/10</strong><span>Badges</span></div>
+      </div>
+    </section>
+
+    <div class="lb-grid">
+      <section class="lb-card">
+        <div class="lb-head">
+          <h3>Top students</h3>
+          <div class="lb-filters">
+            <div class="tabs small" id="periodTabs">
+              <button class="tab active" data-period="week" type="button">This week</button>
+              <button class="tab" data-period="month" type="button">Month</button>
+              <button class="tab" data-period="all" type="button">All time</button>
+            </div>
+            <select class="filter-select" id="uniFilter" aria-label="Filter by university">
+              <option value="">All universities</option>
+              {% for u in universities %}<option>{{ u }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="podium" id="podium"></div>
+        <ol class="lb-list" id="lbList"></ol>
+      </section>
+
+      <aside class="lb-side">
+        <section class="lb-card">
+          <div class="lb-head"><h3>🏆 Campus Cup</h3><span class="muted small-t" id="cupPeriod">This week</span></div>
+          <div class="cup-list" id="cupList"></div>
+        </section>
+        <section class="lb-card">
+          <div class="lb-head"><h3>Recent XP</h3></div>
+          <ul class="xp-history" id="xpHistory"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="lb-card">
+      <div class="lb-head"><h3>Badges</h3><span class="muted small-t">Computed live from your activity</span></div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+
+    <section class="lb-card">
+      <div class="lb-head"><h3>How to earn XP</h3><span class="muted small-t">Daily limits stop spam</span></div>
+      <div class="rules-grid" id="rulesGrid"></div>
+      <div class="levels-row" id="levelsRow"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/leaderboard.js') }}"></script>
+</body>
+</html>

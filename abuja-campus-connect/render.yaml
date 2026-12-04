@@ -1,0 +1,32 @@
+# Render Blueprint — New + > Blueprint > pick this repo. Render reads this file and sets everything up.
+services:
+  - type: web
+    name: abuja-campus-connect
+    runtime: python
+    plan: starter            # persistent disks need a paid instance; the free plan wipes the database on every deploy
+    region: frankfurt        # closest Render region to Nigeria
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT --access-logfile -
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATA_DIR                 # database, uploads, attachments and the secret key all live on the disk
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false                   # Render asks you for it on first deploy
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: PAYSTACK_SECRET_KEY      # leave empty to keep test-mode payments
+        sync: false
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: AI_API_KEY               # optional: real LLM for the study assistant
+        sync: false
+    disk:
+      name: campus-data
+      mountPath: /var/data
+      sizeGB: 1

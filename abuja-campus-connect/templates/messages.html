@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Messages — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Messages</h1>
+        <p>Private conversations with students across Abuja.</p>
+      </div>
+      <div class="top-actions">
+        <a href="/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+        {% include "_bell.html" %}
+      </div>
+    </div>
+
+    <div class="chat-shell" id="chatShell">
+      <section class="chat-side">
+        <div class="search-wrap" style="margin:0 0 12px">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input class="search" id="peopleSearch" placeholder="Find a student to message..." autocomplete="off" />
+        </div>
+        <div class="chat-section-label" id="listLabel">Conversations</div>
+        <div class="convo-list" id="convoList"><p class="notif-empty">Loading...</p></div>
+      </section>
+
+      <section class="chat-main">
+        <div class="chat-empty" id="chatEmpty">
+          <div class="chat-empty-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/></svg>
+          </div>
+          <strong>Select a conversation</strong>
+          <p>Choose a chat on the left, or search for a student to start a new one.</p>
+        </div>
+
+        <div class="chat-thread" id="chatThread" hidden>
+          <header class="chat-head">
+            <button type="button" class="chat-back" id="chatBack" aria-label="Back to conversations">&larr;</button>
+            <div class="avatar-sm" id="chatAvatar"></div>
+            <div>
+              <a id="chatName" class="chat-name" href="#"></a>
+              <span id="chatUni" class="chat-uni"></span>
+            </div>
+          </header>
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-compose" id="chatForm">
+            <input id="chatInput" placeholder="Write a message..." maxlength="1000" autocomplete="off" required />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }}; const START_WITH = {{ start_with }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/messages.js') }}"></script>
+</body>
+</html>

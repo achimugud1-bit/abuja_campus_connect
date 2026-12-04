@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back, {{ user.name.split()[0] }}. Here’s what’s happening across your campus.</p>
+      </div>
+      <div class="top-actions">
+        <a href="/messages" class="btn btn-secondary btn-sm">Messages</a>
+        {% include "_bell.html" %}
+      </div>
+    </div>
+
+    {% if me_level %}
+    <div class="dash-level" id="dashLevel">
+      <div class="dash-level-badge">{{ me_level.level }}</div>
+      <div class="dash-level-body">
+        <div class="dash-level-top"><strong data-l="name">Level {{ me_level.level }} · {{ me_level.name }}</strong><span><b data-l="xp">{{ me_level.xp }}</b> XP</span></div>
+        <div class="xp-bar"><span style="width: {{ me_level.progress }}%"></span></div>
+        <small data-l="next">{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Max level 🏆{% endif %}</small>
+      </div>
+      <div class="dash-level-links">
+        <a href="/internships" class="btn btn-secondary btn-sm">Find internships</a>
+        <a href="/assistant" class="btn btn-primary btn-sm">Ask Campus Brain</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="dash-stats">
+      <div class="dstat"><strong id="dStudents">0</strong><span>Students</span></div>
+      <div class="dstat"><strong id="dEvents">0</strong><span>Events</span></div>
+      <div class="dstat"><strong id="dGroups">0</strong><span>Study groups</span></div>
+      <div class="dstat"><strong id="dNotes">0</strong><span>Notes shared</span></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="forms-col" id="composePanel">
+        <div class="compose-heading"><h2>Contribute</h2><p>Share something with your campus.</p></div>
+        <details class="compose-card"><summary>Publish an event</summary><form class="form-card" id="eventForm">
+          <h3>Publish an event</h3>
+          <p class="form-sub">Seminars, hackathons, career fairs and more.</p>
+          <div class="field"><label for="eTitle">Event title <span class="req">*</span></label><input id="eTitle" placeholder="e.g. Abuja Tech Career Fair" required /></div>
+          <div class="form-grid">
+            <div class="field"><label for="eDate">Date <span class="req">*</span></label><input type="date" id="eDate" required /></div>
+            <div class="field"><label for="eTime">Time</label><input type="time" id="eTime" value="10:00" /></div>
+          </div>
+          <div class="field"><label for="eLocation">Location <span class="req">*</span></label><input id="eLocation" placeholder="e.g. Eagle Square, Central Area" required /></div>
+          <div class="field"><label for="eCategory">Category</label>
+            <select id="eCategory">{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+          <div class="form-grid">
+            <div class="field"><label for="ePrice">Ticket price (₦)</label><input type="number" id="ePrice" min="0" max="1000000" step="50" value="0" inputmode="numeric" /></div>
+            <div class="field"><label for="eCapacity">Seats</label><input type="number" id="eCapacity" min="0" max="100000" step="1" value="0" inputmode="numeric" /></div>
+          </div>
+          <p class="field-hint" id="priceHint">Leave price at 0 for a free event (one-tap RSVP). 0 seats = no limit.</p>
+          <div class="field"><label for="eDesc">Description <span class="req">*</span></label><textarea id="eDesc" rows="3" placeholder="What is the event about? Who should attend?" required></textarea></div>
+          <div class="field"><label for="eCover">Cover image <span class="opt">optional</span></label>
+            <label class="file-pick"><input type="file" id="eCover" accept=".png,.jpg,.jpeg,.webp" /><span data-default="Choose a PNG or JPG">Choose a PNG or JPG</span></label></div>
+          <button class="btn btn-primary full">Publish event</button>
+        </form></details>
+
+        <details class="compose-card"><summary>Start a study group</summary><form class="form-card" id="groupForm">
+          <h3>Start a study group</h3>
+          <p class="form-sub">Find classmates to study with.</p>
+          <div class="field"><label for="gSubject">Subject <span class="req">*</span></label><input id="gSubject" placeholder="e.g. Data Structures" required /></div>
+          <div class="field"><label for="gCategory">Category</label>
+            <select id="gCategory">{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="gDesc">Details <span class="req">*</span></label><textarea id="gDesc" rows="3" placeholder="Meeting time, topics covered, what to bring..." required></textarea></div>
+          <button class="btn btn-primary full">Create group</button>
+        </form></details>
+
+        <details class="compose-card"><summary>Share a note</summary><form class="form-card" id="noteForm">
+          <h3>Share a note</h3>
+          <p class="form-sub">Summaries, past questions and resources.</p>
+          <div class="field"><label for="nTitle">Title <span class="req">*</span></label><input id="nTitle" placeholder="e.g. Flask Routing Summary" required /></div>
+          <div class="field"><label for="nSubject">Subject <span class="req">*</span></label><input id="nSubject" placeholder="e.g. Web Development" required /></div>
+          <div class="field"><label for="nCategory">Category</label>
+            <select id="nCategory">{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="nContent">Content <span class="req">*</span></label><textarea id="nContent" rows="4" placeholder="Write your summary or paste a resource link..." required></textarea></div>
+          <div class="field"><label for="nFile">Attachment <span class="opt">optional</span></label>
+            <label class="file-pick"><input type="file" id="nFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.zip" /><span data-default="PDF, slides, docs · max 5 MB">PDF, slides, docs · max 5 MB</span></label></div>
+          <button class="btn btn-primary full">Publish note</button>
+        </form></details>
+      </div>
+
+      <div class="feed-col"><div class="feed-heading"><h2>Explore your campus</h2><p>Discover what’s happening across the network.</p></div>
+        <section class="trend-card" id="trendCard">
+          <div class="trend-col">
+            <div class="trend-title"><span class="pulse"></span>Trending this week</div>
+            <ol class="trend-list" id="trendList"><li class="muted">Loading...</li></ol>
+          </div>
+          <div class="trend-col">
+            <div class="trend-title">Suggested for you</div>
+            <ul class="suggest-list" id="suggestList"><li class="muted">Loading...</li></ul>
+          </div>
+        </section>
+        <div class="filter-bar">
+          <div class="search-wrap" style="margin:0;flex:1">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <input class="search" id="searchInput" placeholder="Search events, groups and notes..." />
+          </div>
+          <select class="filter-select" id="categoryFilter">
+            <option value="">All categories</option>
+            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="events" type="button">Events</button>
+          <button class="tab" data-tab="groups" type="button">Study groups</button>
+          <button class="tab" data-tab="notes" type="button">Notes wall</button>
+          <button class="tab" data-tab="saved" type="button">Saved</button>
+        </div>
+        <div id="eventsFeed" class="feed"></div>
+        <div id="groupsFeed" class="feed" style="display:none"></div>
+        <div id="notesFeed" class="feed" style="display:none"></div>
+        <div id="savedFeed" class="feed" style="display:none"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="share-menu" id="shareMenu" hidden></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

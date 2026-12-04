@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Admin dashboard</h1>
+        <p>Platform health, moderation and the people behind Abuja Campus Connect.</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-secondary btn-sm" type="button" id="refreshAll">Refresh</button>
+        {% include "_bell.html" %}
+      </div>
+    </div>
+
+    <div class="tabs" id="adminTabs">
+      <button class="tab active" data-tab="overview" type="button">Overview</button>
+      <button class="tab" data-tab="reports" type="button">Reports <span class="tab-count" id="reportCount"></span></button>
+      <button class="tab" data-tab="users" type="button">Users</button>
+      <button class="tab" data-tab="content" type="button">Content</button>
+      <button class="tab" data-tab="traffic" type="button">Traffic</button>
+      <button class="tab" data-tab="log" type="button">Audit log</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview">
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="admin-grid">
+        <div class="lb-card"><div class="lb-head"><h3>Activity · last 14 days</h3><span class="legend"><i class="lg-a"></i>Actions <i class="lg-s"></i>Sign-ups</span></div>
+          <div class="chart" id="activityChart"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Content mix</h3></div><div id="mixChart" class="hbars"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Students by university</h3></div><div id="uniChart" class="hbars"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Internship pipeline</h3></div><div id="pipeChart" class="pipeline-mini big"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Top contributors</h3><a class="link-btn" href="/leaderboard">Leaderboard →</a></div><ol class="lb-list" id="topList"></ol></div>
+      </div>
+    </section>
+
+    <!-- TRAFFIC (cookieless analytics) -->
+    <section id="tab-traffic" hidden>
+      <p class="muted-note" style="margin-bottom:14px">Privacy-first analytics: no cookies, no third-party trackers, no IP addresses stored. Each visitor is a daily-rotating anonymous hash.</p>
+      <div class="kpi-grid" id="trafficKpis"></div>
+      <div class="admin-grid">
+        <div class="lb-card" style="grid-column:1/-1"><div class="lb-head"><h3>Page views · last 14 days</h3><span class="legend"><i class="lg-v"></i>Views <i class="lg-u"></i>Unique visitors</span></div>
+          <div class="chart" id="trafficChart"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Top pages · 7 days</h3></div><div id="topPages" class="traffic-top"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Where visitors come from</h3></div><div id="topRefs" class="traffic-top"></div></div>
+        <div class="lb-card"><div class="lb-head"><h3>Devices</h3></div><div id="deviceChart" class="hbars"></div></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="tab-reports" hidden>
+      <div class="filter-bar">
+        <div class="tabs small" id="reportTabs">
+          <button class="tab active" data-status="open" type="button">Open</button>
+          <button class="tab" data-status="resolved" type="button">Removed</button>
+          <button class="tab" data-status="dismissed" type="button">Dismissed</button>
+        </div>
+      </div>
+      <div class="feed" id="reportList"></div>
+    </section>
+
+    <!-- USERS -->
+    <section id="tab-users" hidden>
+      <div class="search-wrap"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        <input class="search" id="userSearch" placeholder="Search by name, email or university" /></div>
+      <div class="table-wrap"><table class="admin-table" id="userTable"></table></div>
+    </section>
+
+    <!-- CONTENT -->
+    <section id="tab-content" hidden>
+      <div class="filter-bar">
+        <div class="search-wrap" style="margin:0;flex:1;min-width:200px"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input class="search" id="contentSearch" placeholder="Search titles" /></div>
+        <select class="filter-select" id="contentType">
+          <option value="">All content</option><option value="event">Events</option><option value="group">Study groups</option>
+          <option value="note">Notes</option><option value="internship">Internships</option><option value="comment">Comments</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="admin-table" id="contentTable"></table></div>
+    </section>
+
+    <!-- LOG -->
+    <section id="tab-log" hidden>
+      <ul class="audit" id="logList"></ul>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

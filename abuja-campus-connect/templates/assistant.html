@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Study Assistant — Abuja Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+{% include "_pwa_head.html" %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "_sidebar.html" %}
+  <main class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h1>Campus Brain <span class="beta-pill">AI</span></h1>
+        <p>Your study assistant. It knows the notes, groups, events and internships on Abuja Campus Connect.</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-secondary btn-sm" type="button" id="clearChat">Clear chat</button>
+        {% include "_bell.html" %}
+      </div>
+    </div>
+
+    <div class="ai-shell">
+      <aside class="ai-tools">
+        <div class="form-card">
+          <h3>Study tools</h3>
+          <p class="form-sub">Pick a note from the Notes wall.</p>
+          <div class="field"><label for="notePick">Note</label>
+            <select id="notePick"><option value="">Loading notes...</option></select></div>
+          <div class="ai-tool-btns">
+            <button class="btn btn-primary btn-sm" type="button" id="doSummary">Summarise</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="doCards">Flashcards</button>
+          </div>
+        </div>
+        <div class="form-card">
+          <h3>Exam planner</h3>
+          <p class="form-sub">Get a day-by-day revision plan.</p>
+          <div class="field"><label for="planCourse">Course</label><input id="planCourse" maxlength="60" placeholder="e.g. CSC 201 Data Structures" /></div>
+          <div class="field"><label for="planDays">Days until the exam</label>
+            <select id="planDays">{% for n in [3,5,7,10,14] %}<option value="{{ n }}" {{ 'selected' if n == 7 }}>{{ n }} days</option>{% endfor %}</select></div>
+          <button class="btn btn-secondary btn-sm full" type="button" id="doPlan">Build my plan</button>
+        </div>
+        <p class="ai-engine-note">
+          {% if llm_enabled %}<span class="dot on"></span> Built-in search plus a connected language model.
+          {% else %}<span class="dot"></span> Runs on the built-in engine with no API key. It retrieves answers from content on this platform.{% endif %}
+        </p>
+      </aside>
+
+      <section class="ai-chat">
+        <div class="ai-messages" id="aiMessages" aria-live="polite">
+          <div class="ai-welcome" id="aiWelcome">
+            <div class="ai-orb"></div>
+            <h2>Sannu {{ user.name.split(' ')[0] }}! What are we studying today?</h2>
+            <p>Ask me anything about your courses, notes, study groups, events or internships in Abuja.</p>
+          </div>
+        </div>
+        <div class="ai-chips" id="aiChips"></div>
+        <form class="ai-input" id="aiForm" autocomplete="off">
+          <textarea id="aiText" rows="1" maxlength="4000" placeholder="Ask Campus Brain… e.g. “Find a study group for Python”" aria-label="Message Campus Brain"></textarea>
+          <button class="btn btn-primary" type="submit" id="aiSend" aria-label="Send">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.27 3.13a59.77 59.77 0 0118.22 8.87 59.77 59.77 0 01-18.22 8.88L6 12zm0 0h7.5"/></svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>const ME_ID = {{ user.id }};</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+</body>
+</html>
