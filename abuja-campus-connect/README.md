@@ -113,14 +113,14 @@ python app.py
 # open http://127.0.0.1:5001
 ```
 
-## Demo account (seeded on first run)
+## Local demo accounts (seeded on first development run)
 
 | Role | Email | Password |
 |------|-------|----------|
 | Student (demo content + internship poster) | `team@abujacampusconnect.ng` | `demo1234` |
 | Admin | `admin@abujacampusconnect.ng` | `admin1234` |
 
-### Environment variables (all optional)
+### Environment variables
 
 | Variable | Purpose |
 |----------|---------|
@@ -318,3 +318,15 @@ Phase 4: ✅ Payments and tickets, PWA, tests and CI, analytics and SEO, and dep
 3. Set the **Webhook URL** to `https://YOUR-DOMAIN/api/payments/webhook`. The callback URL is sent automatically.
 4. Once your business is verified, swap in `sk_live_…`. The test-mode banner and the simulated checkout switch off automatically.
 
+
+## Architecture and deployment details
+
+Jinja renders HTML and vanilla JavaScript calls Flask's JSON routes. The backend uses Werkzeug password hashing and signed Flask sessions. SQLite stores users and core content. RSVPs and group memberships link users to events and groups; likes and comments reference a content type and ID. Messages, notifications and bookmarks have their own records, while event tickets, internship applications, moderation logs and assistant history extend the schema. Uploads live on disk. The walkthrough accounts and sample listings are development data.
+
+`ai_engine.py` supplies the offline study assistant. `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` configure an optional OpenAI-compatible service. Paystack keys enable checkout and webhook processing; omit them to exercise demo payments. qrcode generates ticket QR images, and Gunicorn serves the app on a WSGI host.
+
+Set the working directory to `abuja-campus-connect` for Python deployments. The included Render blueprint lives in that directory and describes a persistent disk, requirements install, Gunicorn start and `/health` check. Configure the service using those settings if your provider requires a blueprint at the repository root. Use `DATA_DIR` on a writable, persistent volume for SQLite and uploads; `DB_PATH` overrides the SQLite file. Supply a strong `SECRET_KEY`, and set `FLASK_ENV=production` on generic production hosts (Render and Railway are detected separately).
+
+Production skips development content seeding and blocks known default seed passwords on existing databases. Provide a fresh `ADMIN_PASSWORD` to bootstrap the admin account, or designate existing trusted accounts with `ADMIN_EMAILS`. For an installation that used the default passwords publicly, rotate the session signing key and review existing accounts and activity before reopening access.
+
+Run `python -m pip install -r requirements-dev.txt` then `python -m pytest` from the application directory. The repository-root workflow runs the test suite and checks Gunicorn routes on Python 3.11, 3.12 and 3.13.

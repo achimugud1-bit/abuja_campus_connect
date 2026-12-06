@@ -226,7 +226,7 @@ def init_db():
     conn.commit()
 
     count = conn.execute("SELECT COUNT(*) c FROM users").fetchone()["c"]
-    if count == 0:
+    if count == 0 and not IS_PRODUCTION:
         now = datetime.now().isoformat()
         conn.execute(
             "INSERT INTO users (name, email, university, password_hash, bio, course, year, skills, github, linkedin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -2191,15 +2191,26 @@ def migrate_phase3():
     """)
     now = datetime.now().isoformat()
 
-    # Admin account (change ADMIN_PASSWORD in production!)
-    if not conn.execute("SELECT 1 FROM users WHERE role='admin'").fetchone():
-        if not conn.execute("SELECT 1 FROM users WHERE email='admin@abujacampusconnect.ng'").fetchone():
-            conn.execute("""INSERT INTO users (name, email, university, password_hash, bio, role, created_at)
-                            VALUES ('Platform Admin', 'admin@abujacampusconnect.ng', 'University of Abuja', ?, 
-                            'Moderation account for Abuja Campus Connect.', 'admin', ?)""",
-                         (generate_password_hash(os.environ.get("ADMIN_PASSWORD", "admin1234")), now))
-        else:
-            conn.execute("UPDATE users SET role='admin' WHERE email='admin@abujacampusconnect.ng'")
+    # Bootstrap a local demo admin, or a production admin with an explicit password.
+    admin_password = os.environ.get("ADMIN_PASSWORD") or (None if IS_PRODUCTION else "admin1234")
+    if IS_PRODUCTION:
+        for email, default in (
+            ("team@abujacampusconnect.ng", "demo1234"),
+            ("admin@abujacampusconnect.ng", "admin1234"),
+        ):
+            row = conn.execute("SELECT password_hash FROM users WHERE email=?", (email,)).fetchone()
+            if row and check_password_hash(row["password_hash"], default):
+                replacement = admin_password if email.startswith("admin@") and admin_password != default else None
+                conn.execute("UPDATE users SET password_hash=? WHERE email=?",
+                             (generate_password_hash(replacement or secrets.token_urlsafe(32)), email))
+    admin_email = "admin@abujacampusconnect.ng"
+    if admin_password and not (IS_PRODUCTION and admin_password == "admin1234"):
+        if not conn.execute("SELECT 1 FROM users WHERE role='admin' OR email=?", (admin_email,)).fetchone():
+            conn.execute(
+                """INSERT INTO users (name, email, university, password_hash, bio, role, created_at)
+                   VALUES ('Platform Admin', ?, 'University of Abuja', ?, 'Moderation account.', 'admin', ?)""",
+                (admin_email, generate_password_hash(admin_password), now),
+            )
     for email in [e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()]:
         conn.execute("UPDATE users SET role='admin' WHERE email=?", (email,))
 
