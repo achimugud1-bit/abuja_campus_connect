@@ -2502,15 +2502,20 @@ def api_checkout(event_id):
             "metadata": {"event_id": event_id, "user_id": user["id"], "event": ev["title"],
                          "custom_fields": [{"display_name": "Event", "variable_name": "event", "value": ev["title"]}]},
         })
-        if not res.get("status"):
-            raise ValueError(res.get("message", "Paystack error"))
+        details = res.get("data") if isinstance(res, dict) else None
+        checkout_url = details.get("authorization_url") if isinstance(details, dict) else None
+        if not res or not isinstance(res, dict) or not res.get("status") or not isinstance(checkout_url, str):
+            raise ValueError("Invalid checkout response")
+        target = urllib.parse.urlsplit(checkout_url)
+        if target.scheme != "https" or not target.hostname:
+            raise ValueError("Invalid checkout URL")
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError) as e:
         conn.execute("UPDATE tickets SET status='failed' WHERE reference=?", (reference,))
         conn.commit(); conn.close()
         app.logger.warning("Paystack initialize failed: %s", e)
         return jsonify({"ok": False, "error": "Couldn't start the payment. Please try again in a moment."}), 502
     conn.close()
-    return jsonify({"ok": True, "mode": "paystack", "url": res["data"]["authorization_url"]})
+    return jsonify({"ok": True, "mode": "paystack", "url": checkout_url})
 
 
 @app.route("/pay/demo/<reference>")

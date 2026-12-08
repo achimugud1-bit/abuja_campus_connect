@@ -84,3 +84,16 @@ def test_simultaneous_checkout_reserves_only_one_last_seat(app, student):
 
     with ThreadPoolExecutor(max_workers=2) as executor:
         assert sorted(executor.map(checkout, buyers)) == [200, 409]
+
+
+def test_bad_provider_checkout_response_releases_seat(app, student, mod, monkeypatch):
+    from test_tickets import make_event
+
+    event = make_event(student, price=500, capacity=1)
+    buyer, _ = new_student(app)
+    next_buyer, _ = new_student(app)
+    monkeypatch.setattr(mod, "PAYSTACK_SECRET_KEY", "provider-test-fixture")
+    monkeypatch.setattr(mod, "paystack_request", lambda *args: {"status": True, "data": {}})
+    assert buyer.post(f"/api/events/{event}/checkout", json={}).status_code == 502
+    monkeypatch.setattr(mod, "PAYSTACK_SECRET_KEY", "")
+    assert next_buyer.post(f"/api/events/{event}/checkout", json={}).status_code == 200

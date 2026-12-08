@@ -360,3 +360,7 @@ not move money. The suite mocks Paystack initiation and verification, checks
 webhook HMAC signatures, rejects inconsistent payment data and exercises replay
 behavior. Configure Paystack separately and use its sandbox to verify the real
 network contract before using production credentials.
+
+A malformed checkout response from the payment provider returns a retryable
+error and releases the pending reservation. This behaviour is covered with a
+mock. Verify delayed callbacks and reconcile payments before a live release.
