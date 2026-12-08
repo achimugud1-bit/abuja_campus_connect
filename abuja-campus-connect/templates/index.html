@@ -62,8 +62,8 @@
   <div class="hero-shell">
     <div class="hero-dark">
       <span class="eyebrow"><span class="eyebrow-dot"></span> For students in Abuja, FCT</span>
-      <h1>Your campus.<br/><span class="accent">Your community.</span></h1>
-      <p class="sub">Abuja Campus Connect brings together students from UNIABUJA, Baze, Nile, Veritas and more — discover events, join study groups, and share notes in one place.</p>
+      <h1>Campus events, study groups and notes</h1>
+      <p class="sub">Find student events, join a study group or share notes with other students in Abuja.</p>
       <div class="hero-actions">
         {% if user %}
           <a href="/dashboard" class="btn btn-primary">Open your dashboard</a>
@@ -76,33 +76,25 @@
     </div>
 
     <div class="hero-light">
-      <h3>Platform at a glance</h3>
-      <div class="bento">
-        <div class="bento-card"><strong id="stStudents">0</strong><span>Students</span></div>
-        <div class="bento-card"><strong id="stEvents">0</strong><span>Events</span></div>
-        <div class="bento-card"><strong id="stGroups">0</strong><span>Study groups</span></div>
-        <div class="bento-card"><strong id="stNotes">0</strong><span>Notes shared</span></div>
-        <div class="bento-card wide"><strong>{{ universities|length }} universities</strong><p>One account across every participating university in the FCT.</p></div>
-      </div>
-      <div class="uni-mini">
-        <h4>Universities in the network</h4>
-        {% for u in universities[:4] %}
-        <div><strong>{{ u.name }}</strong><span>{{ u.students }} students</span></div>
-        {% endfor %}
-      </div>
+      <h2>What you can do</h2>
+      <ul>
+        <li>Browse campus events and see which require tickets.</li>
+        <li>Find study groups by university and topic.</li>
+        <li>Read and share academic notes.</li>
+      </ul>
     </div>
   </div>
 </header>
 
 <section class="section" id="universities">
   <div class="section-head">
-    <h2>Universities in the network</h2>
-    <p>One account works across every participating university in the Federal Capital Territory.</p>
+    <h2>Universities in the sign-up form</h2>
+    <p>Choose your university when you register.</p>
   </div>
   <div class="uni-grid">
     {% for u in universities %}
     <div class="uni-card">
-      <div><h3>{{ u.name }}</h3><p>{{ u.students }} students</p></div>
+      <div><h3>{{ u.name }}</h3></div>
       <span class="uni-badge">{{ u.short }}</span>
     </div>
     {% endfor %}
@@ -111,8 +103,8 @@
 
 <section class="section" id="features" style="padding-top:0">
   <div class="section-head">
-    <h2>Everything you need on campus</h2>
-    <p>Built for real student life — from career fairs to exam preparation.</p>
+    <h2>Student tools</h2>
+    <p></p>
   </div>
   <div class="feat-grid">
     <div class="feat-card">
@@ -137,16 +129,15 @@
 <section class="section" id="how" style="padding-top:0">
   <div class="section-head">
     <h2>How it works</h2>
-    <p>Get started in under a minute.</p>
   </div>
   <div class="how-grid">
-    <div class="step"><div class="step-num">STEP 01</div><h3>Create your account</h3><p>Register with your name, email and university. It takes less than a minute.</p></div>
+    <div class="step"><div class="step-num">STEP 01</div><h3>Create your account</h3><p>Register with your name, email and university.</p></div>
     <div class="step"><div class="step-num">STEP 02</div><h3>Explore the dashboard</h3><p>Browse events, study groups and notes shared by students across Abuja.</p></div>
     <div class="step"><div class="step-num">STEP 03</div><h3>Contribute</h3><p>Publish your own event, start a study group, or share notes that help others.</p></div>
   </div>
   <div class="cta-band" style="margin-top:40px">
     <h2>Join students across Abuja</h2>
-    <p>Create your free account today and be part of the community.</p>
+    <p>Register to join a group or post an event.</p>
     <a href="/register" class="btn btn-primary">Create free account</a>
   </div>
 </section>
@@ -154,7 +145,6 @@
 <footer class="footer">
   <div class="footer-inner">
     <div><strong>Abuja Campus Connect</strong><br/>A student platform for the Federal Capital Territory, Nigeria.</div>
-    <div>Connect. Learn. Grow together.</div>
   </div>
 </footer>
 
