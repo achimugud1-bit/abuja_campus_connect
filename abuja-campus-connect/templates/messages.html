@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Messages — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Messages, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
@@ -12,7 +11,7 @@
 <div class="dash-shell">
   {% include "_sidebar.html" %}
 
-  <main class="dash-main">
+  <main class="dash-main" id="campusMain" tabindex="-1">
     <div class="dash-top">
       <div>
         <h1>Messages</h1>
@@ -28,7 +27,7 @@
       <section class="chat-side">
         <div class="search-wrap" style="margin:0 0 12px">
           <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input class="search" id="peopleSearch" placeholder="Find a student to message..." autocomplete="off" />
+          <input class="search" id="peopleSearch" type="search" aria-label="Find a student" placeholder="Find a student to message..." autocomplete="off" />
         </div>
         <div class="chat-section-label" id="listLabel">Conversations</div>
         <div class="convo-list" id="convoList"><p class="notif-empty">Loading...</p></div>
@@ -52,9 +51,9 @@
               <span id="chatUni" class="chat-uni"></span>
             </div>
           </header>
-          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-label="Conversation"></div>
           <form class="chat-compose" id="chatForm">
-            <input id="chatInput" placeholder="Write a message..." maxlength="1000" autocomplete="off" required />
+            <input id="chatInput" aria-label="Message" placeholder="Write a message..." maxlength="1000" autocomplete="off" required />
             <button type="submit" class="btn btn-primary btn-sm">Send</button>
           </form>
         </div>
@@ -62,7 +61,7 @@
     </div>
   </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>const ME_ID = {{ user.id }}; const START_WITH = {{ start_with }};</script>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 <script src="{{ url_for('static', filename='js/messages.js') }}"></script>

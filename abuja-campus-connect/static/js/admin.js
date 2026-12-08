@@ -14,7 +14,11 @@ function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString("en-NG", {
 /* ---------- Tabs ---------- */
 document.querySelectorAll("#adminTabs .tab").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
 function openTab(tab) {
-  document.querySelectorAll("#adminTabs .tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
+  document.querySelectorAll("#adminTabs .tab").forEach((button) => {
+    const active = button.dataset.tab === tab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   ["overview", "reports", "users", "content", "traffic", "log"].forEach((t) => { $("tab-" + t).hidden = t !== tab; });
   history.replaceState(null, "", "/admin?tab=" + tab);
   ({ overview: loadOverview, reports: loadReports, users: loadUsers, content: loadContent, traffic: loadTraffic, log: loadLog })[tab]();

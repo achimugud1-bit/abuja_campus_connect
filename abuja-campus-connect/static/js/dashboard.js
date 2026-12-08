@@ -14,26 +14,39 @@ const ICONS = {
 };
 
 /* ---------------- data ---------------- */
+let feedRequest = 0;
 async function loadAll() {
+  const version = ++feedRequest;
+  const status = document.getElementById("feedStatus");
   const cat = document.getElementById("categoryFilter").value;
   const q = document.getElementById("searchInput").value;
   const qs = `?category=${encodeURIComponent(cat)}&q=${encodeURIComponent(q)}`;
-  const [meR, stR, evR, grR, noR] = await Promise.all([
-    fetch("/api/me"), fetch("/api/stats"),
-    fetch("/api/events" + qs), fetch("/api/groups" + qs), fetch("/api/notes" + qs),
-  ]);
-  const me = await meR.json(); ME.id = me.user ? me.user.id : null;
-  const st = await stR.json();
-  document.getElementById("dStudents").textContent = st.students;
-  document.getElementById("dEvents").textContent = st.events;
-  document.getElementById("dGroups").textContent = st.groups;
-  document.getElementById("dNotes").textContent = st.notes;
-  allEvents = (await evR.json()).events || [];
-  allGroups = (await grR.json()).groups || [];
-  allNotes = (await noR.json()).notes || [];
-  render();
-  loadTrending();
-  if (activeTab() === "saved") loadSaved();
+  status.textContent = "Loading campus feed…";
+  try {
+    const responses = await Promise.all([
+      fetch("/api/me"), fetch("/api/stats"),
+      fetch("/api/events" + qs), fetch("/api/groups" + qs), fetch("/api/notes" + qs),
+    ]);
+    if (responses.some((response) => !response.ok)) throw new Error("Feed unavailable");
+    const [me, stats, events, groups, notes] = await Promise.all(responses.map(response => response.json()));
+    if (version !== feedRequest) return;
+    ME.id = me.user?.id ?? null;
+    document.getElementById("dStudents").textContent = stats.students;
+    document.getElementById("dEvents").textContent = stats.events;
+    document.getElementById("dGroups").textContent = stats.groups;
+    document.getElementById("dNotes").textContent = stats.notes;
+    allEvents = events.events || [];
+    allGroups = groups.groups || [];
+    allNotes = notes.notes || [];
+    render();
+    status.textContent = "";
+    loadTrending();
+    if (activeTab() === "saved") loadSaved();
+  } catch {
+    if (version === feedRequest) {
+      status.textContent = "The feed could not load. Change the search or category to try again.";
+    }
+  }
 }
 const activeTab = () => (document.querySelector(".tab.active") || {}).dataset?.tab || "events";
 
@@ -384,8 +397,11 @@ document.getElementById("noteForm").addEventListener("submit", (e) => {
 /* ---------------- tabs, search, filter ---------------- */
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
+    document.querySelectorAll(".tab").forEach((button) => {
+      const active = button === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     const name = tab.dataset.tab;
     ["events", "groups", "notes", "saved"].forEach((n) => {
       document.getElementById(n + "Feed").style.display = n === name ? "flex" : "none";

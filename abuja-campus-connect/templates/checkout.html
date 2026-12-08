@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>Checkout · {{ t.event_title }} — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Checkout · {{ t.event_title }}, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
@@ -48,7 +47,7 @@
     <p class="co-fine">Your seat is held for 30 minutes. Tickets are personal and checked at the door with a QR code.</p>
   </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 <script>
 (function () {

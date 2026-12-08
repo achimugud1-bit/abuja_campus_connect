@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Admin — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Admin, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
 <body>
 <div class="dash-shell">
   {% include "_sidebar.html" %}
-  <main class="dash-main">
+  <main class="dash-main" id="campusMain" tabindex="-1">
     <div class="dash-top">
       <div>
         <h1>Admin dashboard</h1>
@@ -23,13 +22,13 @@
       </div>
     </div>
 
-    <div class="tabs" id="adminTabs">
-      <button class="tab active" data-tab="overview" type="button">Overview</button>
-      <button class="tab" data-tab="reports" type="button">Reports <span class="tab-count" id="reportCount"></span></button>
-      <button class="tab" data-tab="users" type="button">Users</button>
-      <button class="tab" data-tab="content" type="button">Content</button>
-      <button class="tab" data-tab="traffic" type="button">Traffic</button>
-      <button class="tab" data-tab="log" type="button">Audit log</button>
+    <div class="tabs" id="adminTabs" role="group" aria-label="Administration sections">
+      <button class="tab active" data-tab="overview" aria-controls="tab-overview" aria-pressed="true" type="button">Overview</button>
+      <button class="tab" data-tab="reports" aria-controls="tab-reports" aria-pressed="false" type="button">Reports <span class="tab-count" id="reportCount"></span></button>
+      <button class="tab" data-tab="users" aria-controls="tab-users" aria-pressed="false" type="button">Users</button>
+      <button class="tab" data-tab="content" aria-controls="tab-content" aria-pressed="false" type="button">Content</button>
+      <button class="tab" data-tab="traffic" aria-controls="tab-traffic" aria-pressed="false" type="button">Traffic</button>
+      <button class="tab" data-tab="log" aria-controls="tab-log" aria-pressed="false" type="button">Audit log</button>
     </div>
 
     <!-- OVERVIEW -->
@@ -73,7 +72,7 @@
     <!-- USERS -->
     <section id="tab-users" hidden>
       <div class="search-wrap"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-        <input class="search" id="userSearch" placeholder="Search by name, email or university" /></div>
+        <input class="search" id="userSearch" type="search" aria-label="Search users" placeholder="Search by name, email or university" /></div>
       <div class="table-wrap"><table class="admin-table" id="userTable"></table></div>
     </section>
 
@@ -81,8 +80,8 @@
     <section id="tab-content" hidden>
       <div class="filter-bar">
         <div class="search-wrap" style="margin:0;flex:1;min-width:200px"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input class="search" id="contentSearch" placeholder="Search titles" /></div>
-        <select class="filter-select" id="contentType">
+          <input class="search" id="contentSearch" type="search" aria-label="Search content titles" placeholder="Search titles" /></div>
+        <select class="filter-select" id="contentType" aria-label="Content type">
           <option value="">All content</option><option value="event">Events</option><option value="group">Study groups</option>
           <option value="note">Notes</option><option value="internship">Internships</option><option value="comment">Comments</option>
         </select>
@@ -96,7 +95,7 @@
     </section>
   </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>const ME_ID = {{ user.id }};</script>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 <script src="{{ url_for('static', filename='js/admin.js') }}"></script>

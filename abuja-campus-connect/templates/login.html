@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sign in — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Sign in, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 <meta name="description" content="Sign in to Abuja Campus Connect — events, study groups, notes and internships for Abuja students." />
 <link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}" />
@@ -17,10 +16,10 @@
     <aside class="brand-panel">
       <div class="brand-center">
         <div class="brand-logo-box"><div class="brand-logo-circle"></div></div>
-        <h2>Connect. Learn. Grow.</h2>
-        <p>Join students from UNIABUJA, Baze, Nile, Veritas and more. Discover events, study together, and share what you know.</p>
+        <h2>Campus events and study resources</h2>
+        <p>Sign in to find events, study groups and notes.</p>
       </div>
-      <div class="brand-foot"><span>Abuja Campus Connect 2026 &nbsp;<a href="#">Terms of Use</a> &nbsp;<a href="#">Privacy Policy</a></span><span>English · Nigeria</span></div>
+      <div class="brand-foot">Abuja Campus Connect</div>
     </aside>
 
     <main class="form-panel">
@@ -55,11 +54,10 @@
         <p class="auth-switch">New to Abuja Campus Connect? <a href="/register">Create an account</a></p>
       </form>
 
-      <div class="demo-box">Demo account — email: <code>team@abujacampusconnect.ng</code> · password: <code>demo1234</code></div>
     </main>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>

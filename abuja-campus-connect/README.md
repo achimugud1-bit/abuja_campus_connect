@@ -364,3 +364,11 @@ network contract before using production credentials.
 A malformed checkout response from the payment provider returns a retryable
 error and releases the pending reservation. This behaviour is covered with a
 mock. Verify delayed callbacks and reconcile payments before a live release.
+
+## Interface review
+
+Use isolated data for screenshots and tests. Start the local application with
+`DATA_DIR` pointing to a new directory. Leave the payment and assistant provider
+keys unset to use demo tickets and the built-in study assistant. The dashboard
+announces feed loading and failure. Changing its search or category retries the
+feed. Administrator pages keep their existing role checks.

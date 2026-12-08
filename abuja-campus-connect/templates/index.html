@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Abuja Campus Connect — Student Platform for Abuja Universities</title>
-<meta name="description" content="Events, study groups, shared notes, internships and an AI study assistant for students across Abuja's universities — UniAbuja, Baze, Nile, Veritas and more." />
+<title>Abuja Campus Connect, campus events and study resources</title>
+<meta name="description" content="Find events, study groups, academic notes and internships as a student in Abuja." />
 {% set base = request.url_root.rstrip('/') %}
 <link rel="canonical" href="{{ base }}/" />
 <meta property="og:type" content="website" />
@@ -33,7 +33,6 @@
   ]
 } | tojson }}
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
@@ -148,7 +147,7 @@
   </div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

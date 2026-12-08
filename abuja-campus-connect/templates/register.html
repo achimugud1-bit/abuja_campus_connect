@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Create account — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Create account, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 <meta name="description" content="Create your free Abuja Campus Connect account and join students from UniAbuja, Baze, Nile, Veritas and more." />
 <link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}" />
@@ -18,9 +17,9 @@
       <div class="brand-center">
         <div class="brand-logo-box"><div class="brand-logo-circle"></div></div>
         <h2>Learn by connecting.</h2>
-        <p>Students across Abuja are paired with events, study groups and shared notes — guided, supported and free.</p>
+        <p>Create an account to join groups, save posts and share notes.</p>
       </div>
-      <div class="brand-foot"><span>Abuja Campus Connect 2026 &nbsp;<a href="#">Terms of Use</a> &nbsp;<a href="#">Privacy Policy</a></span><span>English · Nigeria</span></div>
+      <div class="brand-foot">Abuja Campus Connect</div>
     </aside>
 
     <main class="form-panel">
@@ -70,7 +69,7 @@
     </main>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 </body>
 </html>

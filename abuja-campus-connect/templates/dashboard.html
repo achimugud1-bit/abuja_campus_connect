@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dashboard — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Dashboard, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
@@ -13,11 +12,11 @@
 <div class="dash-shell">
   {% include "_sidebar.html" %}
 
-  <main class="dash-main">
+  <main class="dash-main" id="campusMain" tabindex="-1">
     <div class="dash-top">
       <div>
         <h1>Dashboard</h1>
-        <p>Welcome back, {{ user.name.split()[0] }}. Here’s what’s happening across your campus.</p>
+        <p>Welcome back, {{ user.name.split()[0] }}. Browse events, study groups and notes.</p>
       </div>
       <div class="top-actions">
         <a href="/messages" class="btn btn-secondary btn-sm">Messages</a>
@@ -31,22 +30,55 @@
       <div class="dash-level-body">
         <div class="dash-level-top"><strong data-l="name">Level {{ me_level.level }} · {{ me_level.name }}</strong><span><b data-l="xp">{{ me_level.xp }}</b> XP</span></div>
         <div class="xp-bar"><span style="width: {{ me_level.progress }}%"></span></div>
-        <small data-l="next">{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Max level 🏆{% endif %}</small>
+        <small data-l="next">{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Maximum level{% endif %}</small>
       </div>
       <div class="dash-level-links">
         <a href="/internships" class="btn btn-secondary btn-sm">Find internships</a>
-        <a href="/assistant" class="btn btn-primary btn-sm">Ask Campus Brain</a>
+        <a href="/assistant" class="btn btn-primary btn-sm">Open study assistant</a>
       </div>
     </div>
     {% endif %}
-    <div class="dash-stats">
-      <div class="dstat"><strong id="dStudents">0</strong><span>Students</span></div>
-      <div class="dstat"><strong id="dEvents">0</strong><span>Events</span></div>
-      <div class="dstat"><strong id="dGroups">0</strong><span>Study groups</span></div>
-      <div class="dstat"><strong id="dNotes">0</strong><span>Notes shared</span></div>
+    <div class="dash-stats" aria-label="Activity on this instance">
+      <div class="dstat"><strong id="dStudents">…</strong><span>Students</span></div>
+      <div class="dstat"><strong id="dEvents">…</strong><span>Events</span></div>
+      <div class="dstat"><strong id="dGroups">…</strong><span>Study groups</span></div>
+      <div class="dstat"><strong id="dNotes">…</strong><span>Notes shared</span></div>
     </div>
 
     <div class="dash-grid">
+      <div class="feed-col"><div class="feed-heading"><h2>Explore your campus</h2><p>Discover what’s happening across the network.</p></div>
+        <section class="trend-card" id="trendCard">
+          <div class="trend-col">
+            <div class="trend-title"><span class="pulse"></span>Trending this week</div>
+            <ol class="trend-list" id="trendList"><li class="muted">Loading...</li></ol>
+          </div>
+          <div class="trend-col">
+            <div class="trend-title">Suggested for you</div>
+            <ul class="suggest-list" id="suggestList"><li class="muted">Loading...</li></ul>
+          </div>
+        </section>
+        <div class="filter-bar">
+          <div class="search-wrap" style="margin:0;flex:1">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <input class="search" id="searchInput" type="search" aria-label="Search events, groups and notes" placeholder="Search events, groups and notes..." />
+          </div>
+          <select class="filter-select" id="categoryFilter" aria-label="Filter by category">
+            <option value="">All categories</option>
+            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <p id="feedStatus" class="feed-status" role="status"></p>
+        <div class="tabs" role="group" aria-label="Feed type">
+          <button class="tab active" data-tab="events" aria-controls="eventsFeed" aria-pressed="true" type="button">Events</button>
+          <button class="tab" data-tab="groups" aria-controls="groupsFeed" aria-pressed="false" type="button">Study groups</button>
+          <button class="tab" data-tab="notes" aria-controls="notesFeed" aria-pressed="false" type="button">Academic notes</button>
+          <button class="tab" data-tab="saved" aria-controls="savedFeed" aria-pressed="false" type="button">Saved</button>
+        </div>
+        <div id="eventsFeed" class="feed"></div>
+        <div id="groupsFeed" class="feed" style="display:none"></div>
+        <div id="notesFeed" class="feed" style="display:none"></div>
+        <div id="savedFeed" class="feed" style="display:none"></div>
+      </div>
       <div class="forms-col" id="composePanel">
         <div class="compose-heading"><h2>Contribute</h2><p>Share something with your campus.</p></div>
         <details class="compose-card"><summary>Publish an event</summary><form class="form-card" id="eventForm">
@@ -64,7 +96,7 @@
             <div class="field"><label for="ePrice">Ticket price (₦)</label><input type="number" id="ePrice" min="0" max="1000000" step="50" value="0" inputmode="numeric" /></div>
             <div class="field"><label for="eCapacity">Seats</label><input type="number" id="eCapacity" min="0" max="100000" step="1" value="0" inputmode="numeric" /></div>
           </div>
-          <p class="field-hint" id="priceHint">Leave price at 0 for a free event (one-tap RSVP). 0 seats = no limit.</p>
+          <p class="field-hint" id="priceHint">Set the price to zero for a free event. Set seats to zero for no limit.</p>
           <div class="field"><label for="eDesc">Description <span class="req">*</span></label><textarea id="eDesc" rows="3" placeholder="What is the event about? Who should attend?" required></textarea></div>
           <div class="field"><label for="eCover">Cover image <span class="opt">optional</span></label>
             <label class="file-pick"><input type="file" id="eCover" accept=".png,.jpg,.jpeg,.webp" /><span data-default="Choose a PNG or JPG">Choose a PNG or JPG</span></label></div>
@@ -95,43 +127,11 @@
         </form></details>
       </div>
 
-      <div class="feed-col"><div class="feed-heading"><h2>Explore your campus</h2><p>Discover what’s happening across the network.</p></div>
-        <section class="trend-card" id="trendCard">
-          <div class="trend-col">
-            <div class="trend-title"><span class="pulse"></span>Trending this week</div>
-            <ol class="trend-list" id="trendList"><li class="muted">Loading...</li></ol>
-          </div>
-          <div class="trend-col">
-            <div class="trend-title">Suggested for you</div>
-            <ul class="suggest-list" id="suggestList"><li class="muted">Loading...</li></ul>
-          </div>
-        </section>
-        <div class="filter-bar">
-          <div class="search-wrap" style="margin:0;flex:1">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-            <input class="search" id="searchInput" placeholder="Search events, groups and notes..." />
-          </div>
-          <select class="filter-select" id="categoryFilter">
-            <option value="">All categories</option>
-            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="events" type="button">Events</button>
-          <button class="tab" data-tab="groups" type="button">Study groups</button>
-          <button class="tab" data-tab="notes" type="button">Notes wall</button>
-          <button class="tab" data-tab="saved" type="button">Saved</button>
-        </div>
-        <div id="eventsFeed" class="feed"></div>
-        <div id="groupsFeed" class="feed" style="display:none"></div>
-        <div id="notesFeed" class="feed" style="display:none"></div>
-        <div id="savedFeed" class="feed" style="display:none"></div>
-      </div>
     </div>
   </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="share-menu" id="shareMenu" hidden></div>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>

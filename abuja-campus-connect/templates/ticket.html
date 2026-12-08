@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
-<title>Ticket · {{ t.event_title }} — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Ticket · {{ t.event_title }}, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
 <body>
 <div class="dash-shell">
   {% include "_sidebar.html" %}
-  <main class="dash-main">
+  <main class="dash-main" id="campusMain" tabindex="-1">
     <div class="dash-top no-print">
       <div>
         <a class="link-btn" href="/tickets">← All tickets</a>
@@ -60,7 +59,7 @@
     <p class="muted-note no-print">Tip: open this page once while you have data — it will still load at the gate without signal.</p>
   </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>const ME_ID = {{ user.id }};</script>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 {% if role == "organiser" %}

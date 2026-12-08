@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Study Assistant — Abuja Campus Connect</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>AI Study Assistant, Abuja Campus Connect</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 {% include "_pwa_head.html" %}
 </head>
 <body>
 <div class="dash-shell">
   {% include "_sidebar.html" %}
-  <main class="dash-main">
+  <main class="dash-main" id="campusMain" tabindex="-1">
     <div class="dash-top">
       <div>
-        <h1>Campus Brain <span class="beta-pill">AI</span></h1>
-        <p>Your study assistant. It knows the notes, groups, events and internships on Abuja Campus Connect.</p>
+        <h1>Study assistant</h1>
+        <p>Find campus resources and make study plans. Check suggestions against the original notes.</p>
       </div>
       <div class="top-actions">
         <button class="btn btn-secondary btn-sm" type="button" id="clearChat">Clear chat</button>
@@ -27,7 +26,7 @@
       <aside class="ai-tools">
         <div class="form-card">
           <h3>Study tools</h3>
-          <p class="form-sub">Pick a note from the Notes wall.</p>
+          <p class="form-sub">Pick a note from the academic notes.</p>
           <div class="field"><label for="notePick">Note</label>
             <select id="notePick"><option value="">Loading notes...</option></select></div>
           <div class="ai-tool-btns">
@@ -68,7 +67,7 @@
     </div>
   </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>const ME_ID = {{ user.id }};</script>
 <script src="{{ url_for('static', filename='js/common.js') }}"></script>
 <script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
