@@ -318,3 +318,45 @@ Phase 4: ✅ Payments and tickets, PWA, tests and CI, analytics and SEO, and dep
 3. Set the **Webhook URL** to `https://YOUR-DOMAIN/api/payments/webhook`. The callback URL is sent automatically.
 4. Once your business is verified, swap in `sk_live_…`. The test-mode banner and the simulated checkout switch off automatically.
 
+
+## Sessions, uploads and deployment
+
+Use an HTTPS reverse proxy. Render, Railway and Vercel enable one trusted forwarded
+HTTPS/IP hop. For other hosts, enable `TRUST_PROXY=1` only when the app is reachable
+exclusively through one trusted proxy. HTTPS sessions default to Secure, HttpOnly
+and SameSite=Lax. Set `CROSS_SITE_COOKIES=1` only for HTTPS previews that require
+partitioned iframe cookies. The API checks browser request origin on writes.
+Password changes invalidate existing sessions. This upgrade also requires users
+with older cookies to sign in again.
+
+Avatar and cover images are checked and re-encoded before publication. Note and
+CV uploads receive format checks and keep download-only responses. Format checks
+do not detect malware. Use authorized files and keep the data directory private.
+
+## Backup and restoration drill
+
+Set `DATA_DIR` to a durable mount, use the default database location within it
+and keep any externally supplied secret in the host's secret manager. Stop
+application workers before copying so the SQLite database and attachments
+represent the same point in time. Use an existing private parent directory for
+the destination. Restore into a fresh directory:
+
+```sh
+python backup.py /var/data /private-backups/campus-snapshot
+python backup.py /private-backups/campus-snapshot /var/restore-check/campus
+```
+
+Start an isolated application with `DATA_DIR` set to the restored directory.
+Check health, log in with a test account, and retrieve a test attachment.
+Switch real traffic only after confirming the snapshot and rollback path.
+Use `--database` for a custom database filename inside the source. Snapshots may
+contain personal data and a local signing secret. Restrict access and retention.
+The automated drill uses synthetic accounts and attachment data.
+
+## Payments
+
+With no Paystack key configured, the app uses the demo gateway. Test mode does
+not move money. The suite mocks Paystack initiation and verification, checks
+webhook HMAC signatures, rejects inconsistent payment data and exercises replay
+behavior. Configure Paystack separately and use its sandbox to verify the real
+network contract before using production credentials.

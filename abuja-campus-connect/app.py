@@ -26,14 +26,17 @@ from werkzeug.utils import secure_filename
 
 import gamification as gm
 import ai_engine as ai
+from security import valid_attachment, valid_credentials, verified_image
 
 app = Flask(__name__)
 # Behind Render / Railway / Nginx: trust one proxy hop for the real client IP, scheme (https) and host
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+if os.environ.get("TRUST_PROXY") == "1" or os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("VERCEL"):
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=1),
 )
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # DATA_DIR holds everything that must survive a redeploy (database, uploads, attachments, secret key).
@@ -59,7 +62,7 @@ COVER_DIR = os.path.join(UPLOAD_DIR, "covers")
 FILES_DIR = os.path.join(DATA_DIR, "attachments")   # served only through /api/notes/<id>/download
 os.makedirs(COVER_DIR, exist_ok=True)
 os.makedirs(FILES_DIR, exist_ok=True)
-IS_PRODUCTION = bool(os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("FLASK_ENV") == "production")
+IS_PRODUCTION = bool(os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("VERCEL") or os.environ.get("FLASK_ENV") == "production")
 
 
 def load_secret_key():
@@ -335,11 +338,14 @@ def current_user():
     if not uid:
         return None
     conn = get_db()
-    row = conn.execute("SELECT id, name, email, university, bio, course, year, skills, github, linkedin, avatar, role, is_banned FROM users WHERE id=?", (uid,)).fetchone()
+    row = conn.execute("SELECT id, name, email, university, bio, course, year, skills, github, linkedin, avatar, role, is_banned, password_hash FROM users WHERE id=?", (uid,)).fetchone()
     conn.close()
-    if not row or row["is_banned"]:
-        return None          # suspended accounts are treated as signed out everywhere
-    return dict(row)
+    if not row or row["is_banned"] or not hmac.compare_digest(session.get("auth_stamp", ""), auth_stamp(row["password_hash"])):
+        session.clear()
+        return None
+    user = dict(row)
+    del user["password_hash"]
+    return user
 
 def require_login():
     user = current_user()
@@ -347,31 +353,42 @@ def require_login():
         return None, (jsonify({"ok": False, "error": "Please sign in to continue."}), 401)
     return user, None
 
-def served_over_https():
-    """True behind an HTTPS proxy (live preview, Render, PythonAnywhere...) — False for plain http://127.0.0.1."""
-    if os.environ.get("CROSS_SITE_COOKIES") == "1" or request.is_secure:
-        return True
-    proto = request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower()
-    host = (request.headers.get("X-Forwarded-Host") or request.host or "").lower()
-    return proto == "https" or host.endswith(".e2b.app") or request.headers.get("X-Forwarded-Ssl") == "on"
+def auth_stamp(password_hash):
+    return hmac.new(app.secret_key.encode(), password_hash.encode(), hashlib.sha256).hexdigest()
+
+
+def start_session(user_id, password_hash):
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user_id
+    session["auth_stamp"] = auth_stamp(password_hash)
 
 
 class AdaptiveSessionInterface(SecureCookieSessionInterface):
-    """The site may be shown inside another site's iframe (e.g. a live preview panel). Browsers drop
-    SameSite=Lax cookies there, so login "succeeds" but the session never sticks. Over HTTPS the session
-    cookie is sent as SameSite=None; Secure; Partitioned (CHIPS), which browsers accept inside iframes.
-    On plain http://127.0.0.1 it stays SameSite=Lax."""
     def get_cookie_samesite(self, app):
-        return "None" if served_over_https() else "Lax"
+        return "None" if self.get_cookie_partitioned(app) else "Lax"
 
     def get_cookie_secure(self, app):
-        return served_over_https()
+        return IS_PRODUCTION or request.is_secure
 
     def get_cookie_partitioned(self, app):
-        return served_over_https()
+        return request.is_secure and os.environ.get("CROSS_SITE_COOKIES") == "1"
 
 
 app.session_interface = AdaptiveSessionInterface()
+
+
+@app.before_request
+def validate_api_request():
+    if not request.path.startswith("/api/") or request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
+        return
+    if request.path == "/api/payments/webhook":
+        return  # Provider HMAC authenticates this server-to-server request.
+    origin = request.headers.get("Origin")
+    if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and origin != request.host_url.rstrip("/")):
+        return jsonify({"ok": False, "error": "Request origin is not allowed."}), 403
+    if request.is_json and not isinstance(request.get_json(silent=True), dict):
+        return jsonify({"ok": False, "error": "Expected a JSON object."}), 400
 
 
 @app.after_request
@@ -543,28 +560,29 @@ def settings_page():
 @app.route("/api/register", methods=["POST"])
 def api_register():
     data = request.get_json(silent=True) or {}
-    name = (data.get("name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    university = (data.get("university") or "").strip()
-    password = data.get("password") or ""
+    if not all(isinstance(data.get(field), str) for field in ("name", "email", "university", "password")):
+        return jsonify({"ok": False, "error": "All fields must be text."}), 400
+    name = data["name"].strip()
+    email = data["email"].strip().lower()
+    university = data["university"].strip()
+    password = data["password"]
     if not name or not email or not university or not password:
         return jsonify({"ok": False, "error": "All fields are required."}), 400
     if len(name) < 2 or len(name) > 80:
         return jsonify({"ok": False, "error": "Please enter your full name."}), 400
-    if "@" not in email or "." not in email:
-        return jsonify({"ok": False, "error": "Please enter a valid email address."}), 400
-    if len(password) < 8:
-        return jsonify({"ok": False, "error": "Password must be at least 8 characters."}), 400
+    if not valid_credentials(email, password) or len(university) > 120:
+        return jsonify({"ok": False, "error": "Enter a valid email, university, and a password of 8 to 128 characters."}), 400
+    password_hash = generate_password_hash(password)
     try:
         conn = get_db()
         conn.execute(
             "INSERT INTO users (name, email, university, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-            (name, email, university, generate_password_hash(password), datetime.now().isoformat()),
+            (name, email, university, password_hash, datetime.now().isoformat()),
         )
         conn.commit()
         uid = conn.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()["id"]
         conn.close()
-        session["user_id"] = uid
+        start_session(uid, password_hash)
         conn = get_db()
         gm.award(conn, uid, "daily_login", "login:" + date.today().isoformat())
         conn.commit(); conn.close()
@@ -576,8 +594,11 @@ def api_register():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json(silent=True) or {}
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    email = data.get("email", "")
+    password = data.get("password", "")
+    if not isinstance(email, str) or not isinstance(password, str) or len(email) > 254 or len(password) > 128:
+        return jsonify({"ok": False, "error": "Invalid sign-in fields."}), 400
+    email = email.strip().lower()
     if login_blocked(email):
         return jsonify({"ok": False, "error": f"Too many failed sign-in attempts. Please wait {LOGIN_WINDOW_MIN} minutes and try again."}), 429
     conn = get_db()
@@ -589,8 +610,7 @@ def api_login():
     clear_login_failures(email)
     if row["is_banned"]:
         return jsonify({"ok": False, "error": "This account has been suspended. Contact the Campus Connect team if you think this is a mistake."}), 403
-    session.clear()
-    session["user_id"] = row["id"]
+    start_session(row["id"], row["password_hash"])
     conn = get_db()
     points = gm.award(conn, row["id"], "daily_login", "login:" + date.today().isoformat())
     conn.commit(); conn.close()
@@ -651,6 +671,8 @@ def api_update_profile():
     user, err = require_login()
     if err: return err
     data = request.get_json(silent=True) or {}
+    if any(key in data and not isinstance(data[key], str) for key in ("name", "bio", "course", "year", "skills", "github", "linkedin")):
+        return jsonify({"ok": False, "error": "Profile fields must be text."}), 400
     name = (data.get("name") or user["name"]).strip()
     bio = (data.get("bio") or "").strip()[:500]
     course = (data.get("course") or "").strip()[:80]
@@ -658,7 +680,7 @@ def api_update_profile():
     skills = (data.get("skills") or "").strip()[:300]
     github = (data.get("github") or "").strip()[:200]
     linkedin = (data.get("linkedin") or "").strip()[:200]
-    if len(name) < 2:
+    if not 2 <= len(name) <= 80:
         return jsonify({"ok": False, "error": "Please enter your name."}), 400
     conn = get_db()
     conn.execute("UPDATE users SET name=?, bio=?, course=?, year=?, skills=?, github=?, linkedin=? WHERE id=?",
@@ -677,10 +699,12 @@ def api_avatar():
     if not f.filename:
         return jsonify({"ok": False, "error": "No file selected."}), 400
     ext = os.path.splitext(f.filename)[1].lower()
-    if ext not in ALLOWED_AVATAR:
+    image = verified_image(f, ext)
+    if image is None:
         return jsonify({"ok": False, "error": "Please upload a PNG or JPG image."}), 400
     filename = f"{user['id']}_{uuid.uuid4().hex[:8]}{ext}"
-    f.save(os.path.join(UPLOAD_DIR, filename))
+    with open(os.path.join(UPLOAD_DIR, filename), "wb") as target:
+        target.write(image)
     conn = get_db()
     old = conn.execute("SELECT avatar FROM users WHERE id=?", (user["id"],)).fetchone()["avatar"]
     conn.execute("UPDATE users SET avatar=? WHERE id=?", (filename, user["id"]))
@@ -697,6 +721,8 @@ def api_change_password():
     data = request.get_json(silent=True) or {}
     current = data.get("current") or ""
     new = data.get("new") or ""
+    if not isinstance(current, str) or not isinstance(new, str) or len(current) > 128 or len(new) > 128:
+        return jsonify({"ok": False, "error": "Invalid password fields."}), 400
     conn = get_db()
     row = conn.execute("SELECT password_hash FROM users WHERE id=?", (user["id"],)).fetchone()
     if not row or not check_password_hash(row["password_hash"], current):
@@ -705,8 +731,10 @@ def api_change_password():
     if len(new) < 8:
         conn.close()
         return jsonify({"ok": False, "error": "New password must be at least 8 characters."}), 400
-    conn.execute("UPDATE users SET password_hash=? WHERE id=?", (generate_password_hash(new), user["id"]))
+    password_hash = generate_password_hash(new)
+    conn.execute("UPDATE users SET password_hash=? WHERE id=?", (password_hash, user["id"]))
     conn.commit(); conn.close()
+    start_session(user["id"], password_hash)
     return jsonify({"ok": True, "message": "Password changed successfully."})
 
 # ------------------------------------------------------------------
@@ -1135,14 +1163,16 @@ def api_event_cover(event_id):
     if not f or not f.filename:
         return jsonify({"ok": False, "error": "Please choose an image."}), 400
     ext = os.path.splitext(f.filename)[1].lower()
-    if ext not in ALLOWED_AVATAR:
+    image = verified_image(f, ext)
+    if image is None:
         return jsonify({"ok": False, "error": "Cover must be a PNG, JPG or WEBP image."}), 400
     conn = get_db()
     row, e = _owned(conn, "events", event_id, user)
     if e:
         conn.close(); return e
     name = f"{event_id}_{uuid.uuid4().hex[:10]}{ext}"
-    f.save(os.path.join(COVER_DIR, name))
+    with open(os.path.join(COVER_DIR, name), "wb") as target:
+        target.write(image)
     conn.execute("UPDATE events SET cover=? WHERE id=?", (f"covers/{name}", event_id))
     conn.commit(); conn.close()
     return jsonify({"ok": True, "message": "Cover image added.", "cover": f"covers/{name}"})
@@ -1155,7 +1185,7 @@ def api_note_attachment(note_id):
     if not f or not f.filename:
         return jsonify({"ok": False, "error": "Please choose a file."}), 400
     ext = os.path.splitext(f.filename)[1].lower()
-    if ext not in ALLOWED_FILES:
+    if ext not in ALLOWED_FILES or not valid_attachment(f, ext):
         return jsonify({"ok": False, "error": "Allowed files: PDF, Word, PowerPoint, Excel, TXT, images, ZIP."}), 400
     conn = get_db()
     row, e = _owned(conn, "notes", note_id, user)
@@ -1624,7 +1654,7 @@ def api_apply(iid):
     cv = request.files.get("cv")
     if cv and cv.filename:
         ext = os.path.splitext(cv.filename)[1].lower()
-        if ext not in ALLOWED_CV:
+        if ext not in ALLOWED_CV or not valid_attachment(cv, ext):
             conn.close(); return jsonify({"ok": False, "error": "CV must be a PDF or Word document."}), 400
         cv_stored = f"cv_{iid}_{user['id']}_{uuid.uuid4().hex[:10]}{ext}"
         cv.save(os.path.join(FILES_DIR, cv_stored))
@@ -2439,6 +2469,8 @@ def api_checkout(event_id):
     user, err = require_login()
     if err: return err
     conn = get_db()
+    # Make capacity checking and reserving the seat one write transaction.
+    conn.execute("BEGIN IMMEDIATE")
     ev = conn.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
     if not ev:
         conn.close(); return jsonify({"ok": False, "error": "Event not found."}), 404
@@ -2521,6 +2553,10 @@ def demo_pay(reference):
     return jsonify({"ok": True, "url": f"/tickets/{t['code']}?paid=1", "message": "Payment successful. Here's your ticket!", "xp": 2})
 
 
+def payment_matches(data, ticket):
+    return type(data.get("amount")) is int and data["amount"] == ticket["amount"] and data.get("currency") == "NGN"
+
+
 def verify_and_fulfil(conn, reference):
     """Ask Paystack directly (never trust the browser) and fulfil if amount + currency match."""
     t = conn.execute("SELECT * FROM tickets WHERE reference=?", (reference,)).fetchone()
@@ -2529,8 +2565,10 @@ def verify_and_fulfil(conn, reference):
     if t["status"] == "paid":
         return t, "paid"
     res = paystack_request("GET", f"/transaction/verify/{urllib.parse.quote(reference)}")
-    data = res.get("data") or {}
-    if res.get("status") and data.get("status") == "success" and int(data.get("amount", 0)) == t["amount"] and data.get("currency", "NGN") == "NGN":
+    data = res.get("data")
+    if not isinstance(data, dict):
+        return t, "pending"
+    if res.get("status") and data.get("status") == "success" and payment_matches(data, t):
         mark_ticket_paid(conn, t)
         conn.commit()
         return t, "paid"
@@ -2571,11 +2609,15 @@ def paystack_webhook():
         evt = json.loads(raw.decode() or "{}")
     except ValueError:
         return jsonify({"ok": False}), 400
+    if not isinstance(evt, dict):
+        return jsonify({"ok": False}), 400
     if evt.get("event") == "charge.success":
-        data = evt.get("data") or {}
+        data = evt.get("data")
+        if not isinstance(data, dict) or not isinstance(data.get("reference"), str):
+            return jsonify({"ok": False}), 400
         conn = get_db()
         t = conn.execute("SELECT * FROM tickets WHERE reference=?", (data.get("reference", ""),)).fetchone()
-        if t and int(data.get("amount", 0)) == t["amount"] and data.get("currency", "NGN") == "NGN":
+        if t and payment_matches(data, t):
             mark_ticket_paid(conn, t)
             conn.commit()
         conn.close()

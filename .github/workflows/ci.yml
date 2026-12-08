@@ -9,6 +9,9 @@ jobs:
   test:
     name: Tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: abuja-campus-connect
     strategy:
       fail-fast: false
       matrix:
@@ -19,11 +22,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: abuja-campus-connect/requirements*.txt
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Compile check
-        run: python -m py_compile app.py gamification.py ai_engine.py
+        run: python -m py_compile app.py gamification.py ai_engine.py security.py backup.py
       - name: Run test suite
         run: python -m pytest -q
       - name: Boot with Gunicorn and hit /health
