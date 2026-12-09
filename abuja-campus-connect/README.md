@@ -3,13 +3,13 @@
 A modern campus community platform for students across Abuja, Nigeria — built with
 **HTML, CSS, JavaScript and Python (Flask + SQLite)**.
 
-> **Phase 4 is now live: Launch & Scale.** The app now has paid event tickets with Paystack and QR check-in. It installs on phones as an app (PWA) and provides an offline fallback screen. It ships with 61 automated tests, GitHub Actions CI, privacy-first analytics, SEO with social previews, and one-click deploy files for Render, Docker and Railway.
+> **Ticketing and application checks.** The app now has paid event tickets with Paystack and QR check-in. It installs on phones as an app (PWA) and provides an offline fallback screen. It ships with 68 automated tests, GitHub Actions CI, privacy-first analytics, SEO with social previews, and one-click deploy files for Render, Docker and Railway.
 >
 > Also included: Phase 3 (Internship Board, XP & Leaderboard, Admin Dashboard, Campus Brain AI assistant), Phase 2 (notifications, DMs, attachments, covers, saved items, share links, trending) and Phase 1 (profiles, RSVP and join, likes and comments, filters, settings).
 
 ## Features
 
-- **Split-screen auth** — modern dark brand panel + white form, pill inputs (TN Build–inspired quality, original green brand)
+- **Split-screen auth** with separate sign-in and registration pages
 - **Secure accounts** — hashed passwords, server sessions, security headers
 - **User profiles** (`/profile/<id>`) — bio, course, year, skills, GitHub/LinkedIn, avatar upload, activity stats
 - **Account settings** — edit profile, upload profile photo, change password
@@ -87,7 +87,7 @@ A modern campus community platform for students across Abuja, Nigeria — built 
   - **Tickets require connectivity** to protect private data.
   - The private offline cache is **wiped on sign-out** (shared phones), and unread counts show on the home-screen icon (Badging API).
 - **Automated tests + CI**
-  - **61 pytest tests**: pages, auth, rate limiting, the full ticket flow, mocked Paystack (live verify, amount-mismatch rejection, webhook signatures), privacy, XSS escaping, admin access and analytics.
+  - **68 pytest tests**: pages, auth, rate limiting, the full ticket flow, mocked Paystack (live verify, amount-mismatch rejection, webhook signatures), privacy, XSS escaping, admin access and analytics.
   - GitHub Actions runs them on Python 3.11, 3.12 and 3.13, then boots the app under **Gunicorn** and smoke-tests it.
 - **Production hardening**
   - Gunicorn-ready, with proxy-aware HTTPS (ProxyFix) and `Secure` cookies.
@@ -217,7 +217,7 @@ abuja-campus-connect/
 ├── ai_engine.py           # Campus Brain: TF-IDF retrieval, summaries, flashcards, study plans
 ├── requirements.txt       # flask, qrcode, gunicorn
 ├── requirements-dev.txt   # + pytest
-├── tests/                 # 61 pytest tests (conftest uses a throw-away DATA_DIR)
+├── tests/                 # 68 pytest tests (conftest uses a throw-away DATA_DIR)
 ├── .github/workflows/ci.yml  # GitHub Actions: tests on 3.11–3.13 + Gunicorn smoke test
 ├── render.yaml            # Render Blueprint (web service + 1 GB persistent disk)
 ├── Procfile               # Railway / Heroku-style start command
@@ -292,7 +292,7 @@ Phase 4: ✅ Payments and tickets, PWA, tests and CI, analytics and SEO, and dep
 6. **Run the tests:**
    ```bash
    pip install -r requirements-dev.txt
-   python -m pytest        # 61 passed
+   python -m pytest        # 68 passed
    ```
 
 ## Deploy (Render, about 10 minutes)
