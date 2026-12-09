@@ -1040,3 +1040,19 @@ body{font-size:15px} [hidden]{display:none!important} a,button,input,select,text
   .xp-hero-stats > div { min-width: 0; padding: .5rem .25rem; overflow-wrap: anywhere; }
   .xp-hero .lvl-badge { width: 3rem; height: 3rem; border-radius: .4rem; }
 }
+
+.campus-extra, .achievement-details { border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.campus-extra { margin-top: 1rem; }
+.campus-trends { margin: 0 0 .9rem; }
+.campus-extra > summary, .achievement-details > summary { cursor: pointer; padding: .75rem 1rem; color: #153d2e; font-weight: 700; }
+.campus-extra .trend-card { margin: 0; border: 0; }
+.campus-extra .dash-level, .campus-extra .dash-stats { margin: .65rem; }
+.achievement-details { padding: 0; }
+.achievement-details[open] > :not(summary) { margin: .55rem 1rem 1rem; }
+.admin-table tbody tr:nth-child(even):not(.banned) { background: #f3f7f4; }
+.admin-table th { color: #354a3f; letter-spacing: .02em; text-transform: none; font-size: .84rem; }
+.table-wrap:focus-visible { outline-offset: 2px; }
+@media (max-width: 560px) {
+  .achievement-details .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  .achievement-details .badge-tile { padding: .55rem; overflow-wrap: anywhere; }
+}

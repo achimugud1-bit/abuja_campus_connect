@@ -24,29 +24,9 @@
       </div>
     </div>
 
-    {% if me_level %}
-    <div class="dash-level" id="dashLevel">
-      <div class="dash-level-badge">{{ me_level.level }}</div>
-      <div class="dash-level-body">
-        <div class="dash-level-top"><strong data-l="name">Level {{ me_level.level }} · {{ me_level.name }}</strong><span><b data-l="xp">{{ me_level.xp }}</b> XP</span></div>
-        <div class="xp-bar"><span style="width: {{ me_level.progress }}%"></span></div>
-        <small data-l="next">{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Maximum level{% endif %}</small>
-      </div>
-      <div class="dash-level-links">
-        <a href="/internships" class="btn btn-secondary btn-sm">Find internships</a>
-        <a href="/assistant" class="btn btn-primary btn-sm">Open study assistant</a>
-      </div>
-    </div>
-    {% endif %}
-    <div class="dash-stats" aria-label="Activity on this instance">
-      <div class="dstat"><strong id="dStudents">…</strong><span>Students</span></div>
-      <div class="dstat"><strong id="dEvents">…</strong><span>Events</span></div>
-      <div class="dstat"><strong id="dGroups">…</strong><span>Study groups</span></div>
-      <div class="dstat"><strong id="dNotes">…</strong><span>Notes shared</span></div>
-    </div>
-
     <div class="dash-grid">
-      <div class="feed-col"><div class="feed-heading"><h2>Explore your campus</h2><p>Discover what’s happening across the network.</p></div>
+      <div class="feed-col"><div class="feed-heading"><h2>Campus feed</h2></div>
+        <details class="campus-extra campus-trends"><summary>Trending posts and suggestions</summary>
         <section class="trend-card" id="trendCard">
           <div class="trend-col">
             <div class="trend-title"><span class="pulse"></span>Trending this week</div>
@@ -57,6 +37,7 @@
             <ul class="suggest-list" id="suggestList"><li class="muted">Loading...</li></ul>
           </div>
         </section>
+        </details>
         <div class="filter-bar">
           <div class="search-wrap" style="margin:0;flex:1">
             <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
@@ -128,6 +109,30 @@
       </div>
 
     </div>
+    <details class="campus-extra">
+      <summary>Campus activity and your progress</summary>
+    {% if me_level %}
+    <div class="dash-level" id="dashLevel">
+      <div class="dash-level-badge">{{ me_level.level }}</div>
+      <div class="dash-level-body">
+        <div class="dash-level-top"><strong data-l="name">Level {{ me_level.level }} · {{ me_level.name }}</strong><span><b data-l="xp">{{ me_level.xp }}</b> XP</span></div>
+        <div class="xp-bar"><span style="width: {{ me_level.progress }}%"></span></div>
+        <small data-l="next">{% if me_level.next_name %}{{ me_level.to_next }} XP to {{ me_level.next_name }}{% else %}Maximum level{% endif %}</small>
+      </div>
+      <div class="dash-level-links">
+        <a href="/internships" class="btn btn-secondary btn-sm">Find internships</a>
+        <a href="/assistant" class="btn btn-primary btn-sm">Open study assistant</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="dash-stats" aria-label="Activity on this instance">
+      <div class="dstat"><strong id="dStudents">…</strong><span>Students</span></div>
+      <div class="dstat"><strong id="dEvents">…</strong><span>Events</span></div>
+      <div class="dstat"><strong id="dGroups">…</strong><span>Study groups</span></div>
+      <div class="dstat"><strong id="dNotes">…</strong><span>Notes shared</span></div>
+    </div>
+
+    </details>
   </main>
 </div>
 

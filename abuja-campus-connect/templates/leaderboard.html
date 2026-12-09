@@ -14,7 +14,7 @@
     <div class="dash-top">
       <div>
         <h1>Leaderboard</h1>
-        <p>Earn XP by helping other students. Climb the ranks and win the Campus Cup for your university.</p>
+        <p>See student rankings and your recent activity.</p>
       </div>
       <div class="top-actions">{% include "_bell.html" %}</div>
     </div>
@@ -59,7 +59,7 @@
 
       <aside class="lb-side">
         <section class="lb-card">
-          <div class="lb-head"><h3>🏆 Campus Cup</h3><span class="muted small-t" id="cupPeriod">This week</span></div>
+          <div class="lb-head"><h3>Campus Cup</h3><span class="muted small-t" id="cupPeriod">This week</span></div>
           <div class="cup-list" id="cupList"></div>
         </section>
         <section class="lb-card">
@@ -69,16 +69,16 @@
       </aside>
     </div>
 
-    <section class="lb-card">
-      <div class="lb-head"><h3>Badges</h3><span class="muted small-t">Computed live from your activity</span></div>
+    <details class="lb-card achievement-details">
+      <summary>Badges and progress</summary>
       <div class="badge-grid" id="badgeGrid"></div>
-    </section>
+    </details>
 
-    <section class="lb-card">
-      <div class="lb-head"><h3>How to earn XP</h3><span class="muted small-t">Daily limits stop spam</span></div>
+    <details class="lb-card achievement-details">
+      <summary>How XP and levels work</summary>
       <div class="rules-grid" id="rulesGrid"></div>
       <div class="levels-row" id="levelsRow"></div>
-    </section>
+    </details>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
