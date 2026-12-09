@@ -372,3 +372,16 @@ Use isolated data for screenshots and tests. Start the local application with
 keys unset to use demo tickets and the built-in study assistant. The dashboard
 announces feed loading and failure. Changing its search or category retries the
 feed. Administrator pages keep their existing role checks.
+
+### Hosting account workflows
+
+Use a long-running Flask host with one persistent data volume shared by all
+workers. Set `DATA_DIR` to that volume and supply the same `SECRET_KEY` to
+every worker and across restarts. Keep the existing database and signing key
+when migrating so existing accounts and sessions remain valid.
+
+Vercel function instances cannot share this application's SQLite database,
+uploads or locally generated session key through their local filesystems.
+A public landing page responding on Vercel does not establish that accounts
+will survive a cold start or instance change. Use the public alias directly
+when testing, instead of a deployment URL protected by Vercel sign-in.

@@ -1,4 +1,7 @@
 """Accounts, sessions and brute-force protection."""
+import subprocess
+import sys
+
 from conftest import DEMO, new_student
 
 
@@ -69,3 +72,33 @@ def test_own_login_does_not_reset_victim_counter(app, mod):
 def test_protected_api_requires_login(client):
     assert client.post("/api/events", json={"title": "x"}).status_code == 401
     assert client.get("/api/tickets/mine").status_code == 401
+
+
+def test_new_account_can_sign_back_in_and_navigate(app):
+    client, email = new_student(app)
+    for path in ("/dashboard", "/messages", "/settings"):
+        assert client.get(path).status_code == 200
+    assert client.post("/api/logout").status_code == 200
+    assert client.get("/messages").status_code == 302
+    assert client.post("/api/login", json={"email": email, "password": "password123"}).status_code == 200
+    for path in ("/dashboard", "/messages", "/settings", "/api/me"):
+        assert client.get(path).status_code == 200
+
+
+def test_registration_session_survives_worker_restart(app):
+    client, _ = new_student(app)
+    cookie = client.get_cookie(app.config["SESSION_COOKIE_NAME"])
+    subprocess.run(
+        [sys.executable, "-c", """
+import sys
+from app import app
+client = app.test_client()
+client.set_cookie(app.config["SESSION_COOKIE_NAME"], sys.stdin.read())
+for path in ("/dashboard", "/messages", "/settings", "/api/me"):
+    assert client.get(path).status_code == 200, path
+"""],
+        input=cookie.value,
+        text=True,
+        check=True,
+        timeout=15,
+    )

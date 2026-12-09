@@ -573,23 +573,23 @@ def api_register():
     if not valid_credentials(email, password) or len(university) > 120:
         return jsonify({"ok": False, "error": "Enter a valid email, university, and a password of 8 to 128 characters."}), 400
     password_hash = generate_password_hash(password)
+    conn = get_db()
     try:
-        conn = get_db()
-        conn.execute(
-            "INSERT INTO users (name, email, university, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-            (name, email, university, password_hash, datetime.now().isoformat()),
-        )
-        conn.commit()
-        uid = conn.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()["id"]
-        conn.close()
-        start_session(uid, password_hash)
-        conn = get_db()
-        gm.award(conn, uid, "daily_login", "login:" + date.today().isoformat())
-        conn.commit(); conn.close()
-        return jsonify({"ok": True, "message": "Account created successfully. Welcome to Abuja Campus Connect."})
-    except sqlite3.IntegrityError:
-        conn.close()
+        with conn:
+            inserted = conn.execute(
+                "INSERT INTO users (name, email, university, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                (name, email, university, password_hash, datetime.now().isoformat()),
+            )
+            uid = inserted.lastrowid
+            gm.award(conn, uid, "daily_login", "login:" + date.today().isoformat())
+    except sqlite3.IntegrityError as error:
+        if error.sqlite_errorname != "SQLITE_CONSTRAINT_UNIQUE":
+            raise
         return jsonify({"ok": False, "error": "An account with this email already exists. Please sign in."}), 400
+    finally:
+        conn.close()
+    start_session(uid, password_hash)
+    return jsonify({"ok": True, "message": "Account created successfully. Welcome to Abuja Campus Connect."})
 
 @app.route("/api/login", methods=["POST"])
 def api_login():

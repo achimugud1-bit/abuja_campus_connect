@@ -31,12 +31,18 @@ function nextPath() {
 async function goToDashboard() {
   try {
     const me = await fetch("/api/me", { cache: "no-store" });
-    if (me.ok) { const to = nextPath(); setTimeout(() => (location.href = to), 500); return; }
-  } catch (e) { /* fall through */ }
-  const n = document.getElementById("note");
-  n.className = "auth-note err";
-  n.innerHTML = 'Signed in, but your browser blocked the login cookie in this embedded view. '
-    + '<a href="' + location.origin + '/login" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:underline">Open the site in a new tab</a> and sign in there.';
+    if (me.ok) {
+      location.assign(nextPath());
+      return;
+    }
+    if (me.status === 401) {
+      setNote(false, "Your session could not be confirmed. Open the main site directly and sign in again.");
+      return;
+    }
+  } catch {
+    // A network or server failure does not establish that cookies were blocked.
+  }
+  setNote(false, "The server could not confirm your session. Please try signing in again.");
 }
 
 const loginForm = document.getElementById("loginForm");
